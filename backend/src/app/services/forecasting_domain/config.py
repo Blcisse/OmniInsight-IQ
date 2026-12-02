@@ -323,3 +323,135 @@ def load_drift_config(path: str | Path) -> DriftConfig:
         return DriftConfig.model_validate(json.loads(path.read_text(encoding="utf-8")))
     except (json.JSONDecodeError, ValidationError) as exc:
         raise ConfigError(f"{path}: {exc}") from exc
+
+
+# --------------------------------------------------------------------------- #
+# Controlled optimization configuration
+# --------------------------------------------------------------------------- #
+EvidenceSource = Literal["diagnostic_summary", "drift_metrics", "feature_drift"]
+EvidenceOp = Literal["==", "!=", ">", ">=", "<", "<=", "contains"]
+DeclaredChange = Literal["params", "seed", "feature_exclusions", "training_weighting"]
+
+
+class EvidenceCheck(_Config):
+    """A claim about recorded diagnostic evidence, verified against the stored records before training.
+
+    ``pointer`` is a JSON pointer; a list element may be selected with ``[key=value,...]``,
+    e.g. ``/segments[model_label=m,dimension=d,segment=s]/bias_recent``.
+    """
+
+    source: EvidenceSource
+    pointer: str = Field(pattern=r"^/")
+    op: EvidenceOp
+    value: Any
+    description: str = ""
+
+
+class HypothesisSpec(_Config):
+    hypothesis_id: str = Field(pattern=r"^[A-Za-z][A-Za-z0-9_-]*$")
+    baseline_model: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
+    observed_problem: str = Field(min_length=10)
+    supporting_evidence: tuple[EvidenceCheck, ...] = ()
+    proposed_modification: str = Field(min_length=10)
+    declared_changes: tuple[DeclaredChange, ...] = Field(min_length=1)
+    expected_direction: Literal["decrease"] = "decrease"
+    evaluation_metric: Literal["mae", "rmse"] = "mae"
+    success_threshold: float = Field(ge=0, description="minimum relative improvement of the evaluation metric")
+    allowed_development_partition: Literal["baseline_eval"] = "baseline_eval"
+    exploratory: bool = False
+
+    @model_validator(mode="after")
+    def _evidence(self) -> "HypothesisSpec":
+        if not self.exploratory and not self.supporting_evidence:
+            raise ValueError("a non-exploratory hypothesis needs supporting evidence checks")
+        if len(set(self.declared_changes)) != len(self.declared_changes):
+            raise ValueError("declared_changes must be unique")
+        return self
+
+
+class ExperimentSpec(_Config):
+    experiment_id: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
+    hypothesis: HypothesisSpec
+    model: ModelSpec
+    feature_exclusions: tuple[str, ...] = ()
+    training_weighting: Literal["none", "exponential_recency"] = "none"
+    recency_half_life_days: int | None = Field(default=None, ge=1)
+
+    @model_validator(mode="after")
+    def _consistency(self) -> "ExperimentSpec":
+        if self.model.label not in (None, self.experiment_id):
+            raise ValueError("model.label must be omitted or equal experiment_id")
+        if self.model.artifact_version is None:
+            raise ValueError("experiments require an explicit model.artifact_version")
+        if (self.training_weighting == "exponential_recency") != (self.recency_half_life_days is not None):
+            raise ValueError("recency_half_life_days is required exactly when training_weighting is exponential_recency")
+        if self.model.name != self.hypothesis.baseline_model:
+            raise ValueError("candidates must stay within the baseline model's estimator family")
+        return self
+
+    @property
+    def candidate_spec(self) -> ModelSpec:
+        return self.model.model_copy(update={"label": self.experiment_id})
+
+
+class SelectionRules(_Config):
+    partition: Literal["baseline_eval"] = "baseline_eval"
+    primary_metric: Literal["mae", "rmse"] = "mae"
+    min_relative_improvement: float = Field(default=0.005, ge=0)
+    max_rmse_relative_increase: float = Field(default=0.02, ge=0)
+    tie_breakers: tuple[Literal["mae", "rmse", "abs_bias"], ...] = ("rmse", "abs_bias")
+
+
+class VerificationRules(_Config):
+    min_relative_improvement: float = Field(default=0.005, ge=0)
+    regression_threshold: float = Field(default=0.005, ge=0)
+    relative_change_min_denominator: float = Field(default=1e-9, gt=0)
+
+
+class ReportingConfig(_Config):
+    target_label: str = "target"
+    time_label: str = "date"
+    representative_entity: dict[str, str] = Field(default_factory=dict)
+    residual_model: str | None = None
+
+
+class OptimizationConfig(_Config):
+    schema_version: Literal["1.0"] = "1.0"
+    optimization_id: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
+    optimization_version: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+    description: str = ""
+    baseline_config: str
+    baseline_version: str
+    baseline_model: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
+    diagnostic_config: str
+    models_dir: str = "domains/forecasting/artifacts/optimization"
+    selection: SelectionRules = Field(default_factory=SelectionRules)
+    verification: VerificationRules = Field(default_factory=VerificationRules)
+    reporting: ReportingConfig = Field(default_factory=ReportingConfig)
+    experiments: tuple[ExperimentSpec, ...] = Field(min_length=1)
+    float_tolerance: float = Field(default=1e-9, gt=0)
+
+    @model_validator(mode="after")
+    def _experiments(self) -> "OptimizationConfig":
+        ids = [e.experiment_id for e in self.experiments]
+        if len(ids) != len(set(ids)) or self.baseline_model in ids:
+            raise ValueError("experiment ids must be unique and differ from the baseline model label")
+        hyp = [e.hypothesis.hypothesis_id for e in self.experiments]
+        if len(hyp) != len(set(hyp)):
+            raise ValueError("hypothesis ids must be unique")
+        for e in self.experiments:
+            if e.hypothesis.baseline_model != self.baseline_model:
+                raise ValueError(f"{e.experiment_id}: hypothesis targets a different baseline model")
+            if e.hypothesis.evaluation_metric != self.selection.primary_metric:
+                raise ValueError(f"{e.experiment_id}: evaluation metric must match the selection primary metric")
+        return self
+
+
+def load_optimization_config(path: str | Path) -> OptimizationConfig:
+    path = Path(path)
+    if not path.is_file():
+        raise ConfigError(f"optimization configuration not found: {path}")
+    try:
+        return OptimizationConfig.model_validate(json.loads(path.read_text(encoding="utf-8")))
+    except (json.JSONDecodeError, ValidationError) as exc:
+        raise ConfigError(f"{path}: {exc}") from exc

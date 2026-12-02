@@ -101,9 +101,13 @@ def forecast_partition(
     spec: DatasetSpec,
     partition: PartitionName,
     postprocessing: str,
+    stage: EvaluationStage | None = None,
 ) -> PartitionForecast:
-    """Predict every row of ``frame`` with every model; verifies alignment and finiteness."""
-    if partition == PartitionName.RECENT_HOLDOUT:
+    """Predict every row of ``frame`` with every model; verifies alignment and finiteness.
+
+    ``recent_holdout`` is only accepted with ``stage=EvaluationStage.FINAL_VERIFICATION``.
+    """
+    if partition == PartitionName.RECENT_HOLDOUT and stage != EvaluationStage.FINAL_VERIFICATION:
         raise PredictionIntegrityError("recent_holdout is not evaluated outside final verification")
     keys = [*spec.entity_keys, spec.time_column]
     if frame.duplicated(subset=keys).any():

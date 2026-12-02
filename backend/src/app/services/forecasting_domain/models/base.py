@@ -26,7 +26,8 @@ class ForecastModel(Protocol):
     spec: ModelSpec
 
     def fit(
-        self, X: pd.DataFrame, y: pd.Series, *, categorical_features: Sequence[str] = ()
+        self, X: pd.DataFrame, y: pd.Series, *, categorical_features: Sequence[str] = (),
+        sample_weight: Any = None,
     ) -> "ForecastModel": ...
 
     def predict(self, X: pd.DataFrame) -> np.ndarray: ...
@@ -37,8 +38,11 @@ class ForecastModel(Protocol):
 class BaseForecastModel(ABC):
     """Template adapter: input validation, seed exposure and a fixed feature order.
 
-    Subclasses implement ``_fit`` and ``_predict`` only.
+    Subclasses implement ``_fit`` and ``_predict`` only. Adapters that honour training
+    weights set ``supports_sample_weight = True`` and read ``self._fit_sample_weight``.
     """
+
+    supports_sample_weight = False
 
     def __init__(self, spec: ModelSpec) -> None:
         self.spec = spec
@@ -57,7 +61,8 @@ class BaseForecastModel(ABC):
         return dict(self.spec.params)
 
     def fit(
-        self, X: pd.DataFrame, y: pd.Series, *, categorical_features: Sequence[str] = ()
+        self, X: pd.DataFrame, y: pd.Series, *, categorical_features: Sequence[str] = (),
+        sample_weight: Any = None,
     ) -> "BaseForecastModel":
         """Fit on ``X``; ``categorical_features`` names columns holding integer category codes."""
         if not isinstance(X, pd.DataFrame):
@@ -74,8 +79,19 @@ class BaseForecastModel(ABC):
         unknown = [c for c in categorical_features if c not in X.columns]
         if unknown:
             raise ValueError(f"categorical features not in X: {unknown}")
+        weights = None
+        if sample_weight is not None:
+            if not self.supports_sample_weight:
+                raise ValueError(f"{type(self).__name__} does not support sample weights")
+            weights = np.asarray(sample_weight, dtype=float)
+            if weights.shape != (len(X),) or not np.isfinite(weights).all() or (weights < 0).any() or weights.sum() <= 0:
+                raise ValueError("sample_weight must be finite, non-negative, aligned with X and not all zero")
         self.categorical_features_ = tuple(categorical_features)
-        self._fit(X, pd.Series(y_arr, index=X.index))
+        self._fit_sample_weight = weights
+        try:
+            self._fit(X, pd.Series(y_arr, index=X.index))
+        finally:
+            del self._fit_sample_weight  # never persisted with the model
         self.feature_names_ = tuple(str(c) for c in X.columns)
         return self
 

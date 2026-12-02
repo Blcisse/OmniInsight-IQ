@@ -69,12 +69,13 @@ def train_model(
     categorical_features: Sequence[str] = (),
     feature_pipeline: Any = None,
     provenance: Mapping[str, Any] | None = None,
+    sample_weight: Any = None,
 ) -> TrainedModel:
     """Fit one configured model. Fitting is only permitted on the train partition."""
     if fit_window is not None and fit_window.name != PartitionName.TRAIN:
         raise ValueError(f"models may only be fitted on the train partition (got {fit_window.name.value})")
     model = registry.create(spec)
-    model.fit(X, y, categorical_features=tuple(categorical_features))
+    model.fit(X, y, categorical_features=tuple(categorical_features), sample_weight=sample_weight)
     return TrainedModel(
         spec=spec,
         model=model,

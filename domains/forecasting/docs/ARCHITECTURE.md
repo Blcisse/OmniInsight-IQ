@@ -29,6 +29,8 @@ Dependencies point one way only. The domain layer works with *entities*, a *time
 | `training.py` | Training pipeline: one shared training matrix from `train` (warm-up rows excluded), fit every model, persist immutable versions, in-sample metrics |
 | `evaluation.py` | MAE/RMSE/bias/normalized bias, keyed prediction tables, deterministic model comparison, baseline evaluation from pinned artifacts |
 | `drift.py` | Read-only drift diagnostics: reference vs. recent performance, residual KS, feature PSI/KS, segment breakdowns, indicator classification, integrity verification |
+| `optimization.py` | Controlled optimization: evidence-verified hypotheses, declared-change checks, candidate training/persistence, `baseline_eval` selection, frozen selection record, one-time holdout verification |
+| `reporting.py` | Read-only reporting: `metrics.json`, `predictions.csv`, `report.md` and six headless Matplotlib figures from stored records |
 | `records.py` | Run identity (deterministic) vs. execution metadata, immutable record writing and verification |
 | `inference.py` | `load_trained_model` / `forecast_pinned` (explicit version), `predict` (never refits), post-processing |
 | `data/validation.py` | Schema/type/timestamp/entity/duplicate checks, quality report, dataset fingerprint |
@@ -101,7 +103,30 @@ drift config → baseline config (pinned version) → verified dataset → parti
 - Results go to `results/<experiment_id>/diagnostics/<diagnostic_id>-<version>/`, never into the
   baseline directory.
 
-## 7. Reproducibility
+## 7. Controlled optimization and reporting
+
+```
+optimization config → baseline config + drift config (pinned versions)
+      → check: baseline record identity, diagnostic identity, holdout never accessed
+      → verify each hypothesis' evidence claims against the stored diagnostic records
+      → derive each candidate's changes; they must equal its declared changes
+      → train candidates on the baseline's own train rows; persist <experiment>@<version> (new artifacts only)
+      → evaluate baseline + candidates on baseline_eval → predefined selection rules
+      → write experiment log + frozen selection record
+      → if a candidate qualified: release recent_holdout once; compare pinned baseline vs frozen candidate
+      → final verification record (immutable); protected baseline/diagnostic hashes re-verified
+report stage → reads those records only → metrics.json, predictions.csv, report.md, figures/*.png
+```
+
+- `recent_diagnostic` targets are never read during optimization; diagnostics enter only as
+  recorded evidence.
+- A finalized run cannot be re-run in place; reproductions go to a separate output directory.
+- Outcomes: `verified_improvement`, `no_verified_improvement`, `regression`, `inconclusive`,
+  or `no_qualifying_candidate` (holdout left untouched).
+- Generic interfaces carry no industry vocabulary; labels and units come from the
+  optimization config's `reporting` section.
+
+## 8. Reproducibility
 
 - Configurations are hashed after validation (`config_hash`), so key order and implicit
   defaults do not change the hash.
@@ -111,7 +136,7 @@ drift config → baseline config (pinned version) → verified dataset → parti
   git commit, partition spec, artifact references and evaluations.
 - Model artifacts are immutable: a version is written once and loaded by explicit reference.
 
-## 8. Retail implementation
+## 9. Retail implementation
 
 | Module | Responsibility |
 |---|---|
@@ -121,4 +146,4 @@ drift config → baseline config (pinned version) → verified dataset → parti
 | `dataset.py` | CSV adapter for generated or user-supplied data, generated-data persistence |
 | `features.py` | Retail calendar, price and promotion features; retail feature pipeline |
 | `scenarios.py` | Retail experiment scenario built from an `ExperimentConfig`; verified dataset loading |
-| `run.py` | Command-line entry point (`generate`, `prepare`, `train`, `evaluate`, `drift`) |
+| `run.py` | Command-line entry point (`generate`, `prepare`, `train`, `evaluate`, `drift`, `optimize`, `report`) |
