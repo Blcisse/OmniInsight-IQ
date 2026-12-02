@@ -1,0 +1,518 @@
+{
+  "classification_rules": [
+    {
+      "classification": "inconclusive_insufficient_evidence",
+      "rule": "either period has fewer than thresholds.min_samples observations"
+    },
+    {
+      "classification": "performance_deterioration_detected",
+      "rule": "MAE or RMSE relative increase >= its threshold"
+    },
+    {
+      "classification": "drift_indicators_detected",
+      "rule": "bias magnitude worsened >= threshold, residual KS significant (adjusted p < alpha and statistic >= floor), or feature distribution drift indicator triggered"
+    },
+    {
+      "classification": "no_material_drift_detected",
+      "rule": "none of the rules above triggered"
+    }
+  ],
+  "execution": {
+    "duration_seconds": 1.243,
+    "finished_at": "2026-12-02T01:59:31.668741+00:00",
+    "git_commit": "ca709a95ea80e4c787441ae063feaecac88e404c",
+    "library_versions": {
+      "joblib": "1.5.1",
+      "numpy": "2.0.0",
+      "pandas": "2.2.3",
+      "pydantic": "2.11.7",
+      "scikit-learn": "1.7.1",
+      "scipy": "1.16.1"
+    },
+    "python_version": "3.13.18",
+    "started_at": "2026-12-02T01:59:30.426024+00:00"
+  },
+  "feature_drift_overview": {
+    "flagged_non_seasonal": [
+      "price",
+      "regular_price",
+      "promo_roll_mean_28d_off7d",
+      "log_price",
+      "price_vs_reference"
+    ],
+    "flagged_seasonal": [
+      "cal_month",
+      "cal_week_of_year",
+      "cal_day_of_year_sin",
+      "cal_day_of_year_cos",
+      "days_to_next_holiday",
+      "days_since_last_holiday"
+    ],
+    "psi_major": [
+      "regular_price",
+      "cal_month",
+      "cal_week_of_year",
+      "cal_day_of_year_sin",
+      "cal_day_of_year_cos",
+      "days_to_next_holiday",
+      "promo_roll_mean_28d_off7d",
+      "price_vs_reference"
+    ],
+    "psi_moderate": [
+      "price",
+      "log_price"
+    ]
+  },
+  "identity": {
+    "baseline_config_hash": "56e341595d11782b2ba79abf1f1c011de82351053f50ffc1a1773c4cab4a2bde",
+    "baseline_run_id": "retail_baseline-baseline-v1",
+    "data_fingerprint": "e642fffc646ba3444da387bdca6ffaead5c06ccf6b632ada52786d4f830b9c42",
+    "diagnostic_config_hash": "b2dcd9eb8d27b752876c11f86cbffccb39a7706bebfc49a42626f737a9e424e6",
+    "diagnostic_id": "retail_baseline_drift",
+    "diagnostic_run_id": "retail_baseline_drift-drift-v1",
+    "diagnostic_version": "drift-v1",
+    "feature_fingerprint": "99f9e489b705660177a7e79948a13d890ec0ef58335da0a2b80befc93b49a6d6",
+    "models": [
+      "random_forest@baseline-v1",
+      "hist_gradient_boosting@baseline-v1",
+      "ridge@baseline-v1"
+    ],
+    "partition_fingerprint": "ef28f9afb00565d7eb914ab1c37ea5b26148e9d4d4a28e93b1b19143404a8dd4",
+    "recent_partition": "recent_diagnostic",
+    "recent_window": {
+      "end": "2025-10-29",
+      "name": "recent_diagnostic",
+      "start": "2025-09-04"
+    },
+    "reference_partition": "baseline_eval",
+    "reference_window": {
+      "end": "2025-08-27",
+      "name": "baseline_eval",
+      "start": "2025-06-05"
+    }
+  },
+  "integrity": {
+    "artifact_sha256_after": {
+      "hist_gradient_boosting@baseline-v1": "b67d69a27ecc9dee391841fd42b2261dc10b02ae754a72a7d9d5538ab7a38ecb",
+      "random_forest@baseline-v1": "a2bc5c5ea13e75d9ef201eda122b6b700dde6d44619c3aceb919118c4e6d170b",
+      "ridge@baseline-v1": "d6f96ebffbd4e5a39c64a9e58c383748fa530c4fedb18dfa0aeee2bfc6657f17"
+    },
+    "artifact_sha256_before": {
+      "hist_gradient_boosting@baseline-v1": "b67d69a27ecc9dee391841fd42b2261dc10b02ae754a72a7d9d5538ab7a38ecb",
+      "random_forest@baseline-v1": "a2bc5c5ea13e75d9ef201eda122b6b700dde6d44619c3aceb919118c4e6d170b",
+      "ridge@baseline-v1": "d6f96ebffbd4e5a39c64a9e58c383748fa530c4fedb18dfa0aeee2bfc6657f17"
+    },
+    "artifacts_unchanged": true,
+    "holdout_accessed": false,
+    "loaded_model_hash_after": {
+      "hist_gradient_boosting": "15762b0187fb5ca5d59b01ad5138e500",
+      "random_forest": "ed6ad5cc1b02473d3582769f84ed2ca4",
+      "ridge": "aa3e8b0483d291f2593d5e2702fff326"
+    },
+    "loaded_model_hash_before": {
+      "hist_gradient_boosting": "15762b0187fb5ca5d59b01ad5138e500",
+      "random_forest": "ed6ad5cc1b02473d3582769f84ed2ca4",
+      "ridge": "aa3e8b0483d291f2593d5e2702fff326"
+    },
+    "models_not_refitted": true,
+    "partitions_read": [
+      "baseline_eval",
+      "recent_diagnostic"
+    ],
+    "protected_record_sha256_after": {
+      "baseline_record.json": "089e3ca62766d09351aaf498abbb055b4b411e086c7376b5d29f7b98e128a208",
+      "model_comparison.csv": "95c2af4c9cc183cb9b24ee7621044c730675cbbff222fbc768bb314147a90a39",
+      "model_comparison.json": "f6a221afa1c978ec786dd78c712dd074b1931c5335ee7406a675b5e376bcdbe9",
+      "predictions_baseline_eval.csv": "b43a4b08c43f5375360348278cc8df3bd81aedd8c4e6fdfdd8925c4c83c19e6e",
+      "training_record.json": "a14e2b6d57fbd0271ec38fb97aa06901f01b70d76a42ba86a07cf9e9f37bac13"
+    },
+    "protected_record_sha256_before": {
+      "baseline_record.json": "089e3ca62766d09351aaf498abbb055b4b411e086c7376b5d29f7b98e128a208",
+      "model_comparison.csv": "95c2af4c9cc183cb9b24ee7621044c730675cbbff222fbc768bb314147a90a39",
+      "model_comparison.json": "f6a221afa1c978ec786dd78c712dd074b1931c5335ee7406a675b5e376bcdbe9",
+      "predictions_baseline_eval.csv": "b43a4b08c43f5375360348278cc8df3bd81aedd8c4e6fdfdd8925c4c83c19e6e",
+      "training_record.json": "a14e2b6d57fbd0271ec38fb97aa06901f01b70d76a42ba86a07cf9e9f37bac13"
+    },
+    "protected_records_unchanged": true,
+    "reference_metrics_consistent_with_baseline_record": {
+      "checked": true,
+      "max_abs_difference": 1.7763568394002505e-15
+    }
+  },
+  "limitations": [
+    "Row-level observations are autocorrelated and clustered by entity; KS p-values are optimistic and are reported with an effect-size floor and a supporting test on daily mean residuals.",
+    "Significant tests indicate distributional differences, not causes and not, by themselves, degradation.",
+    "Holm adjustment is applied within the residual and feature test families; segment-level results are exploratory.",
+    "PSI bands (0.10 / 0.25) are conventional heuristics, not significance tests.",
+    "Reference and recent periods cover different calendar months; inputs listed as seasonal differ by construction and do not count toward the feature drift indicator."
+  ],
+  "metrics": {
+    "classification": {
+      "hist_gradient_boosting": "performance_deterioration_detected",
+      "random_forest": "performance_deterioration_detected",
+      "ridge": "drift_indicators_detected"
+    },
+    "feature_psi": {
+      "cal_day_of_month": 0.000687576709058598,
+      "cal_day_of_week": 0.0,
+      "cal_day_of_year_cos": 8.37813491481866,
+      "cal_day_of_year_sin": 8.14800235106917,
+      "cal_is_weekend": 0.0,
+      "cal_month": 16.62418196370958,
+      "cal_week_of_year": 9.979447057518012,
+      "category_code": 0.0,
+      "days_since_last_holiday": 0.03847052978733305,
+      "days_to_next_holiday": 4.765631435802749,
+      "discount_depth": 0.04238156248320238,
+      "is_christmas_season": 0.0,
+      "is_holiday": 0.05656256179306944,
+      "is_major_shopping_day": 0.0,
+      "is_reduced_trading_day": 0.0,
+      "log_price": 0.1923099650001477,
+      "price": 0.1923099650001477,
+      "price_roll_mean_28d_off7d": 0.05867905292450465,
+      "price_vs_reference": 0.7447326480232772,
+      "product_id_code": 0.0,
+      "promo": 0.04238156248320238,
+      "promo_roll_mean_28d_off7d": 0.7432404812341195,
+      "regular_price": 0.8566361269244045,
+      "store_id_code": 0.0,
+      "units_sold_lag_14d": 0.011125807926668882,
+      "units_sold_lag_21d": 0.005095713059158278,
+      "units_sold_lag_28d": 0.002312552282409343,
+      "units_sold_lag_7d": 0.025414305980902902,
+      "units_sold_roll_mean_28d_off7d": 0.02054281651754058,
+      "units_sold_roll_mean_7d_off7d": 0.033417830582504075,
+      "units_sold_roll_mean_91d_off7d": 0.014033124496399787,
+      "units_sold_roll_std_28d_off7d": 0.02532349260113638,
+      "units_sold_roll_std_7d_off7d": 0.018710320203429692,
+      "units_sold_roll_std_91d_off7d": 0.03772432006470593
+    },
+    "indicators": {
+      "hist_gradient_boosting": {
+        "bias_magnitude_worsened": true,
+        "feature_distribution_shift": true,
+        "mae_deterioration": false,
+        "residual_distribution_shift": true,
+        "rmse_deterioration": true
+      },
+      "random_forest": {
+        "bias_magnitude_worsened": true,
+        "feature_distribution_shift": true,
+        "mae_deterioration": true,
+        "residual_distribution_shift": true,
+        "rmse_deterioration": true
+      },
+      "ridge": {
+        "bias_magnitude_worsened": true,
+        "feature_distribution_shift": true,
+        "mae_deterioration": false,
+        "residual_distribution_shift": true,
+        "rmse_deterioration": false
+      }
+    },
+    "performance": {
+      "hist_gradient_boosting": {
+        "bias": [
+          -0.035035029150784394,
+          4.280946499133076
+        ],
+        "mae": [
+          9.192933429582569,
+          9.604868986523824
+        ],
+        "rmse": [
+          15.235664700707733,
+          16.850024838284433
+        ]
+      },
+      "random_forest": {
+        "bias": [
+          0.055115633312601275,
+          5.543546296878116
+        ],
+        "mae": [
+          9.374065514721094,
+          10.38215826010665
+        ],
+        "rmse": [
+          15.609933746249745,
+          18.353039433935578
+        ]
+      },
+      "ridge": {
+        "bias": [
+          -0.5546907568857239,
+          4.335551654176813
+        ],
+        "mae": [
+          10.206127274361469,
+          11.209968426031018
+        ],
+        "rmse": [
+          17.151620032853078,
+          16.744309704257777
+        ]
+      }
+    },
+    "residual_ks": {
+      "hist_gradient_boosting": [
+        0.08252976190476186,
+        2.8961331101906086e-40
+      ],
+      "random_forest": [
+        0.09967261904761904,
+        1.437747391631148e-58
+      ],
+      "ridge": [
+        0.09062499999999996,
+        1.7802115341992655e-48
+      ]
+    }
+  },
+  "models": [
+    {
+      "artifact_version": "baseline-v1",
+      "classification": "performance_deterioration_detected",
+      "indicators": [
+        {
+          "category": "performance",
+          "evidence": {
+            "recent": 10.38215826010665,
+            "reference": 9.374065514721094,
+            "relative_change": 0.10754061232049637
+          },
+          "name": "mae_deterioration",
+          "rule": "relative MAE change >= 0.1",
+          "triggered": true
+        },
+        {
+          "category": "performance",
+          "evidence": {
+            "recent": 18.353039433935578,
+            "reference": 15.609933746249745,
+            "relative_change": 0.17572820822156654
+          },
+          "name": "rmse_deterioration",
+          "rule": "relative RMSE change >= 0.1",
+          "triggered": true
+        },
+        {
+          "category": "performance",
+          "evidence": {
+            "abs_normalized_bias_change": 0.1858383483734132,
+            "direction_changed": false,
+            "recent_bias": 5.543546296878116,
+            "reference_bias": 0.055115633312601275
+          },
+          "name": "bias_magnitude_worsened",
+          "rule": "|normalized bias| increase >= 0.05",
+          "triggered": true
+        },
+        {
+          "category": "residual",
+          "evidence": {
+            "p_adjusted": 4.313242174893444e-58,
+            "p_value": 1.437747391631148e-58,
+            "statistic": 0.09967261904761904
+          },
+          "name": "residual_distribution_shift",
+          "rule": "Holm-adjusted KS p < 0.01 and KS statistic >= 0.05",
+          "triggered": true
+        },
+        {
+          "category": "feature",
+          "evidence": {
+            "features": [
+              "price",
+              "regular_price",
+              "promo_roll_mean_28d_off7d",
+              "log_price",
+              "price_vs_reference"
+            ]
+          },
+          "name": "feature_distribution_shift",
+          "rule": "non-seasonal input with PSI >= 0.25 or significant KS (adjusted p < 0.01, statistic >= 0.1)",
+          "triggered": true
+        }
+      ],
+      "limitations": [
+        "Row-level observations are autocorrelated and clustered by entity; KS p-values are optimistic and are reported with an effect-size floor and a supporting test on daily mean residuals.",
+        "Significant tests indicate distributional differences, not causes and not, by themselves, degradation.",
+        "Holm adjustment is applied within the residual and feature test families; segment-level results are exploratory.",
+        "PSI bands (0.10 / 0.25) are conventional heuristics, not significance tests.",
+        "Reference and recent periods cover different calendar months; inputs listed as seasonal differ by construction and do not count toward the feature drift indicator."
+      ],
+      "model_label": "random_forest"
+    },
+    {
+      "artifact_version": "baseline-v1",
+      "classification": "performance_deterioration_detected",
+      "indicators": [
+        {
+          "category": "performance",
+          "evidence": {
+            "recent": 9.604868986523824,
+            "reference": 9.192933429582569,
+            "relative_change": 0.04481002283946275
+          },
+          "name": "mae_deterioration",
+          "rule": "relative MAE change >= 0.1",
+          "triggered": false
+        },
+        {
+          "category": "performance",
+          "evidence": {
+            "recent": 16.850024838284433,
+            "reference": 15.235664700707733,
+            "relative_change": 0.10595928495996035
+          },
+          "name": "rmse_deterioration",
+          "rule": "relative RMSE change >= 0.1",
+          "triggered": true
+        },
+        {
+          "category": "performance",
+          "evidence": {
+            "abs_normalized_bias_change": 0.14371369725985503,
+            "direction_changed": true,
+            "recent_bias": 4.280946499133076,
+            "reference_bias": -0.035035029150784394
+          },
+          "name": "bias_magnitude_worsened",
+          "rule": "|normalized bias| increase >= 0.05",
+          "triggered": true
+        },
+        {
+          "category": "residual",
+          "evidence": {
+            "p_adjusted": 2.8961331101906086e-40,
+            "p_value": 2.8961331101906086e-40,
+            "statistic": 0.08252976190476186
+          },
+          "name": "residual_distribution_shift",
+          "rule": "Holm-adjusted KS p < 0.01 and KS statistic >= 0.05",
+          "triggered": true
+        },
+        {
+          "category": "feature",
+          "evidence": {
+            "features": [
+              "price",
+              "regular_price",
+              "promo_roll_mean_28d_off7d",
+              "log_price",
+              "price_vs_reference"
+            ]
+          },
+          "name": "feature_distribution_shift",
+          "rule": "non-seasonal input with PSI >= 0.25 or significant KS (adjusted p < 0.01, statistic >= 0.1)",
+          "triggered": true
+        }
+      ],
+      "limitations": [
+        "Row-level observations are autocorrelated and clustered by entity; KS p-values are optimistic and are reported with an effect-size floor and a supporting test on daily mean residuals.",
+        "Significant tests indicate distributional differences, not causes and not, by themselves, degradation.",
+        "Holm adjustment is applied within the residual and feature test families; segment-level results are exploratory.",
+        "PSI bands (0.10 / 0.25) are conventional heuristics, not significance tests.",
+        "Reference and recent periods cover different calendar months; inputs listed as seasonal differ by construction and do not count toward the feature drift indicator."
+      ],
+      "model_label": "hist_gradient_boosting"
+    },
+    {
+      "artifact_version": "baseline-v1",
+      "classification": "drift_indicators_detected",
+      "indicators": [
+        {
+          "category": "performance",
+          "evidence": {
+            "recent": 11.209968426031018,
+            "reference": 10.206127274361469,
+            "relative_change": 0.09835671500896045
+          },
+          "name": "mae_deterioration",
+          "rule": "relative MAE change >= 0.1",
+          "triggered": false
+        },
+        {
+          "category": "performance",
+          "evidence": {
+            "recent": 16.744309704257777,
+            "reference": 17.151620032853078,
+            "relative_change": -0.023747630125616023
+          },
+          "name": "rmse_deterioration",
+          "rule": "relative RMSE change >= 0.1",
+          "triggered": false
+        },
+        {
+          "category": "performance",
+          "evidence": {
+            "abs_normalized_bias_change": 0.13161738879287996,
+            "direction_changed": true,
+            "recent_bias": 4.335551654176813,
+            "reference_bias": -0.5546907568857239
+          },
+          "name": "bias_magnitude_worsened",
+          "rule": "|normalized bias| increase >= 0.05",
+          "triggered": true
+        },
+        {
+          "category": "residual",
+          "evidence": {
+            "p_adjusted": 3.560423068398531e-48,
+            "p_value": 1.7802115341992655e-48,
+            "statistic": 0.09062499999999996
+          },
+          "name": "residual_distribution_shift",
+          "rule": "Holm-adjusted KS p < 0.01 and KS statistic >= 0.05",
+          "triggered": true
+        },
+        {
+          "category": "feature",
+          "evidence": {
+            "features": [
+              "price",
+              "regular_price",
+              "promo_roll_mean_28d_off7d",
+              "log_price",
+              "price_vs_reference"
+            ]
+          },
+          "name": "feature_distribution_shift",
+          "rule": "non-seasonal input with PSI >= 0.25 or significant KS (adjusted p < 0.01, statistic >= 0.1)",
+          "triggered": true
+        }
+      ],
+      "limitations": [
+        "Row-level observations are autocorrelated and clustered by entity; KS p-values are optimistic and are reported with an effect-size floor and a supporting test on daily mean residuals.",
+        "Significant tests indicate distributional differences, not causes and not, by themselves, degradation.",
+        "Holm adjustment is applied within the residual and feature test families; segment-level results are exploratory.",
+        "PSI bands (0.10 / 0.25) are conventional heuristics, not significance tests.",
+        "Reference and recent periods cover different calendar months; inputs listed as seasonal differ by construction and do not count toward the feature drift indicator."
+      ],
+      "model_label": "ridge"
+    }
+  ],
+  "multiple_testing": "holm",
+  "psi_config": {
+    "discrete_max_levels": 12,
+    "epsilon": 0.0001,
+    "n_bins": 10
+  },
+  "record_type": "drift_diagnostic",
+  "residual_definition": "residual = predicted - actual (post-processed predictions, as used for baseline metrics)",
+  "thresholds": {
+    "abs_normalized_bias_increase": 0.05,
+    "feature_ks_alpha": 0.01,
+    "feature_ks_min_statistic": 0.1,
+    "mae_relative_increase": 0.1,
+    "min_samples": 100,
+    "psi_major": 0.25,
+    "psi_moderate": 0.1,
+    "relative_change_min_denominator": 1e-09,
+    "residual_ks_alpha": 0.01,
+    "residual_ks_min_statistic": 0.05,
+    "rmse_relative_increase": 0.1
+  }
+}

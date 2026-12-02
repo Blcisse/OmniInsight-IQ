@@ -1,0 +1,561 @@
+{
+  "baseline_development_metrics": {
+    "bias": -0.035035029150784394,
+    "mae": 9.192933429582569,
+    "normalized_bias": -0.0009399263977138196,
+    "r2": 0.8317075887066017,
+    "rmse": 15.235664700707733
+  },
+  "development_partition": "baseline_eval",
+  "experiments": [
+    {
+      "candidate_artifact": {
+        "name": "h1_poisson_loss",
+        "sha256": "eafabd2c681103522b711f67c422d4157a11f7a0327fb8571f6da8f383b7999c",
+        "version": "opt-v1"
+      },
+      "candidate_model": {
+        "artifact_version": "opt-v1",
+        "label": "h1_poisson_loss",
+        "name": "hist_gradient_boosting",
+        "params": {
+          "l2_regularization": 1.0,
+          "learning_rate": 0.05,
+          "loss": "poisson",
+          "max_bins": 255,
+          "max_depth": null,
+          "max_iter": 300,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 40
+        },
+        "seed": 42
+      },
+      "controls": {
+        "baseline": "hist_gradient_boosting@baseline-v1",
+        "data_fingerprint": "e642fffc646ba3444da387bdca6ffaead5c06ccf6b632ada52786d4f830b9c42",
+        "feature_pipeline_fingerprint": "99f9e489b705660177a7e79948a13d890ec0ef58335da0a2b80befc93b49a6d6",
+        "horizon_days": 7,
+        "partition_fingerprint": "ef28f9afb00565d7eb914ab1c37ea5b26148e9d4d4a28e93b1b19143404a8dd4",
+        "target": "units_sold",
+        "training_rows": 156400,
+        "training_window": {
+          "end": "2025-05-28",
+          "name": "train",
+          "start": "2023-01-01"
+        },
+        "unchanged": [
+          "feature_exclusions",
+          "seed",
+          "training_weighting"
+        ]
+      },
+      "development_comparison": {
+        "abs_bias": {
+          "absolute_difference": 0.08479688973250862,
+          "baseline": 0.035035029150784394,
+          "candidate": 0.11983191888329302,
+          "improvement_pct": -242.03459162987485,
+          "relative_difference": 2.4203459162987486
+        },
+        "bias": {
+          "absolute_difference": -0.08479688973250862,
+          "baseline": -0.035035029150784394,
+          "candidate": -0.11983191888329302
+        },
+        "mae": {
+          "absolute_difference": -0.018853955781102272,
+          "baseline": 9.192933429582569,
+          "candidate": 9.174079473801466,
+          "improvement_pct": 0.20509183413023355,
+          "relative_difference": -0.0020509183413023355
+        },
+        "normalized_bias": {
+          "baseline": -0.0009399263977138196,
+          "candidate": -0.0032148734160418564
+        },
+        "rmse": {
+          "absolute_difference": 0.04095463524484799,
+          "baseline": 15.235664700707733,
+          "candidate": 15.276619335952581,
+          "improvement_pct": -0.268807669697178,
+          "relative_difference": 0.0026880766969717804
+        }
+      },
+      "development_metrics": {
+        "bias": -0.11983191888329302,
+        "mae": 9.174079473801466,
+        "normalized_bias": -0.0032148734160418564,
+        "r2": 0.8308016068484957,
+        "rmse": 15.276619335952581
+      },
+      "evidence_verification": [
+        {
+          "actual": 23.270297691012747,
+          "description": "recent bias on promotion rows is large",
+          "expected": 10,
+          "op": ">",
+          "pointer": "/segments[model_label=hist_gradient_boosting,dimension=promo,segment=1.0]/bias_recent",
+          "satisfied": true,
+          "source": "drift_metrics"
+        },
+        {
+          "actual": true,
+          "description": "residual distribution shift indicator triggered",
+          "expected": true,
+          "op": "==",
+          "pointer": "/metrics/indicators/hist_gradient_boosting/residual_distribution_shift",
+          "satisfied": true,
+          "source": "diagnostic_summary"
+        }
+      ],
+      "experiment_config_hash": "715b317760753722c708342156fe80d26a00286ad3667a28ab45065d80e805fe",
+      "experiment_id": "h1_poisson_loss",
+      "hypothesis": {
+        "allowed_development_partition": "baseline_eval",
+        "baseline_model": "hist_gradient_boosting",
+        "declared_changes": [
+          "params"
+        ],
+        "evaluation_metric": "mae",
+        "expected_direction": "decrease",
+        "exploratory": false,
+        "hypothesis_id": "H1",
+        "observed_problem": "Recent over-forecasting concentrates on high-volume promotion rows and the residual distribution shifted; a squared-error loss treats count noise as constant-variance and additive.",
+        "proposed_modification": "Use the Poisson loss (log link) of HistGradientBoosting so effects combine multiplicatively and variance scales with demand; all other settings unchanged.",
+        "success_threshold": 0.005,
+        "supporting_evidence": [
+          {
+            "description": "recent bias on promotion rows is large",
+            "op": ">",
+            "pointer": "/segments[model_label=hist_gradient_boosting,dimension=promo,segment=1.0]/bias_recent",
+            "source": "drift_metrics",
+            "value": 10
+          },
+          {
+            "description": "residual distribution shift indicator triggered",
+            "op": "==",
+            "pointer": "/metrics/indicators/hist_gradient_boosting/residual_distribution_shift",
+            "source": "diagnostic_summary",
+            "value": true
+          }
+        ]
+      },
+      "modified_variables": {
+        "params": {
+          "loss": {
+            "baseline": null,
+            "candidate": "poisson"
+          }
+        }
+      },
+      "n_features": 34,
+      "selection": {
+        "decision": "rejected",
+        "reasons": [
+          "mae improvement 0.2051% below required 0.5000%"
+        ]
+      },
+      "status": "evaluated"
+    },
+    {
+      "candidate_artifact": {
+        "name": "h2_relative_price_inputs",
+        "sha256": "004928bc8eefa3b4d87ccc569ef51a3e343272d58e2b5292787a52df9cf2234e",
+        "version": "opt-v1"
+      },
+      "candidate_model": {
+        "artifact_version": "opt-v1",
+        "label": "h2_relative_price_inputs",
+        "name": "hist_gradient_boosting",
+        "params": {
+          "l2_regularization": 1.0,
+          "learning_rate": 0.05,
+          "max_bins": 255,
+          "max_depth": null,
+          "max_iter": 300,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 40
+        },
+        "seed": 42
+      },
+      "controls": {
+        "baseline": "hist_gradient_boosting@baseline-v1",
+        "data_fingerprint": "e642fffc646ba3444da387bdca6ffaead5c06ccf6b632ada52786d4f830b9c42",
+        "feature_pipeline_fingerprint": "99f9e489b705660177a7e79948a13d890ec0ef58335da0a2b80befc93b49a6d6",
+        "horizon_days": 7,
+        "partition_fingerprint": "ef28f9afb00565d7eb914ab1c37ea5b26148e9d4d4a28e93b1b19143404a8dd4",
+        "target": "units_sold",
+        "training_rows": 156400,
+        "training_window": {
+          "end": "2025-05-28",
+          "name": "train",
+          "start": "2023-01-01"
+        },
+        "unchanged": [
+          "params",
+          "seed",
+          "training_weighting"
+        ]
+      },
+      "development_comparison": {
+        "abs_bias": {
+          "absolute_difference": 0.08052272380066731,
+          "baseline": 0.035035029150784394,
+          "candidate": 0.11555775295145171,
+          "improvement_pct": -229.83489882115458,
+          "relative_difference": 2.2983489882115453
+        },
+        "bias": {
+          "absolute_difference": -0.08052272380066731,
+          "baseline": -0.035035029150784394,
+          "candidate": -0.11555775295145171
+        },
+        "mae": {
+          "absolute_difference": -0.011573465644167058,
+          "baseline": 9.192933429582569,
+          "candidate": 9.181359963938402,
+          "improvement_pct": 0.12589524043461484,
+          "relative_difference": -0.0012589524043461484
+        },
+        "normalized_bias": {
+          "baseline": -0.0009399263977138196,
+          "candidate": -0.0031002052828926993
+        },
+        "rmse": {
+          "absolute_difference": -0.016257648468416264,
+          "baseline": 15.235664700707733,
+          "candidate": 15.219407052239317,
+          "improvement_pct": 0.10670783840275151,
+          "relative_difference": -0.0010670783840275153
+        }
+      },
+      "development_metrics": {
+        "bias": -0.11555775295145171,
+        "mae": 9.181359963938402,
+        "normalized_bias": -0.0031002052828926993,
+        "r2": 0.8320665594679651,
+        "rmse": 15.219407052239317
+      },
+      "evidence_verification": [
+        {
+          "actual": 0.8566361269244045,
+          "description": "regular_price PSI in the major band",
+          "expected": 0.25,
+          "op": ">=",
+          "pointer": "/metrics/feature_psi/regular_price",
+          "satisfied": true,
+          "source": "diagnostic_summary"
+        },
+        {
+          "actual": [
+            "price",
+            "regular_price",
+            "promo_roll_mean_28d_off7d",
+            "log_price",
+            "price_vs_reference"
+          ],
+          "description": "regular_price flagged",
+          "expected": "regular_price",
+          "op": "contains",
+          "pointer": "/feature_drift_overview/flagged_non_seasonal",
+          "satisfied": true,
+          "source": "diagnostic_summary"
+        },
+        {
+          "actual": 0.04238156248320238,
+          "description": "relative discount depth stable",
+          "expected": 0.1,
+          "op": "<",
+          "pointer": "/metrics/feature_psi/discount_depth",
+          "satisfied": true,
+          "source": "diagnostic_summary"
+        }
+      ],
+      "experiment_config_hash": "837f5bfba0c28dad2d77f2fc216ac2079d0ded4295dd434a0fd343e5b2b47748",
+      "experiment_id": "h2_relative_price_inputs",
+      "hypothesis": {
+        "allowed_development_partition": "baseline_eval",
+        "baseline_model": "hist_gradient_boosting",
+        "declared_changes": [
+          "feature_exclusions"
+        ],
+        "evaluation_metric": "mae",
+        "expected_direction": "decrease",
+        "exploratory": false,
+        "hypothesis_id": "H2",
+        "observed_problem": "Absolute price-level inputs show the largest non-seasonal distribution shift, while discount depth is stable; splits on absolute price levels may not transfer when the price level moves.",
+        "proposed_modification": "Remove the absolute price-level inputs (price, regular_price, log_price, price_roll_mean_28d_off7d) and keep relative price inputs (price_vs_reference, discount_depth) and promotion inputs.",
+        "success_threshold": 0.005,
+        "supporting_evidence": [
+          {
+            "description": "regular_price PSI in the major band",
+            "op": ">=",
+            "pointer": "/metrics/feature_psi/regular_price",
+            "source": "diagnostic_summary",
+            "value": 0.25
+          },
+          {
+            "description": "regular_price flagged",
+            "op": "contains",
+            "pointer": "/feature_drift_overview/flagged_non_seasonal",
+            "source": "diagnostic_summary",
+            "value": "regular_price"
+          },
+          {
+            "description": "relative discount depth stable",
+            "op": "<",
+            "pointer": "/metrics/feature_psi/discount_depth",
+            "source": "diagnostic_summary",
+            "value": 0.1
+          }
+        ]
+      },
+      "modified_variables": {
+        "feature_exclusions": [
+          "price",
+          "regular_price",
+          "log_price",
+          "price_roll_mean_28d_off7d"
+        ]
+      },
+      "n_features": 30,
+      "selection": {
+        "decision": "rejected",
+        "reasons": [
+          "mae improvement 0.1259% below required 0.5000%"
+        ]
+      },
+      "status": "evaluated"
+    },
+    {
+      "candidate_artifact": {
+        "name": "h3_recency_weighting",
+        "sha256": "2f9c40688f1c4d12950bd6a589c22d0319a48760f422b3ec7950b45192a0c064",
+        "version": "opt-v1"
+      },
+      "candidate_model": {
+        "artifact_version": "opt-v1",
+        "label": "h3_recency_weighting",
+        "name": "hist_gradient_boosting",
+        "params": {
+          "l2_regularization": 1.0,
+          "learning_rate": 0.05,
+          "max_bins": 255,
+          "max_depth": null,
+          "max_iter": 300,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 40
+        },
+        "seed": 42
+      },
+      "controls": {
+        "baseline": "hist_gradient_boosting@baseline-v1",
+        "data_fingerprint": "e642fffc646ba3444da387bdca6ffaead5c06ccf6b632ada52786d4f830b9c42",
+        "feature_pipeline_fingerprint": "99f9e489b705660177a7e79948a13d890ec0ef58335da0a2b80befc93b49a6d6",
+        "horizon_days": 7,
+        "partition_fingerprint": "ef28f9afb00565d7eb914ab1c37ea5b26148e9d4d4a28e93b1b19143404a8dd4",
+        "target": "units_sold",
+        "training_rows": 156400,
+        "training_window": {
+          "end": "2025-05-28",
+          "name": "train",
+          "start": "2023-01-01"
+        },
+        "unchanged": [
+          "feature_exclusions",
+          "params",
+          "seed"
+        ]
+      },
+      "development_comparison": {
+        "abs_bias": {
+          "absolute_difference": -0.02042472208276979,
+          "baseline": 0.035035029150784394,
+          "candidate": 0.014610307068014604,
+          "improvement_pct": 58.29800225044911,
+          "relative_difference": -0.5829800225044912
+        },
+        "bias": {
+          "absolute_difference": 0.049645336218799,
+          "baseline": -0.035035029150784394,
+          "candidate": 0.014610307068014604
+        },
+        "mae": {
+          "absolute_difference": -0.0029931341007447543,
+          "baseline": 9.192933429582569,
+          "candidate": 9.189940295481824,
+          "improvement_pct": 0.03255907511646874,
+          "relative_difference": -0.00032559075116468737
+        },
+        "normalized_bias": {
+          "baseline": -0.0009399263977138196,
+          "candidate": 0.0003919680852220517
+        },
+        "rmse": {
+          "absolute_difference": 0.061432212177384926,
+          "baseline": 15.235664700707733,
+          "candidate": 15.297096912885118,
+          "improvement_pct": -0.4032132065398581,
+          "relative_difference": 0.0040321320653985806
+        }
+      },
+      "development_metrics": {
+        "bias": 0.014610307068014604,
+        "mae": 9.189940295481824,
+        "normalized_bias": 0.0003919680852220517,
+        "r2": 0.8303476981377234,
+        "rmse": 15.297096912885118
+      },
+      "evidence_verification": [
+        {
+          "actual": 4.280946499133076,
+          "description": "recent bias positive (over-forecasting)",
+          "expected": 0,
+          "op": ">",
+          "pointer": "/metrics/performance/hist_gradient_boosting/bias/1",
+          "satisfied": true,
+          "source": "diagnostic_summary"
+        },
+        {
+          "actual": true,
+          "description": "bias magnitude indicator triggered",
+          "expected": true,
+          "op": "==",
+          "pointer": "/metrics/indicators/hist_gradient_boosting/bias_magnitude_worsened",
+          "satisfied": true,
+          "source": "diagnostic_summary"
+        },
+        {
+          "actual": 0.02054281651754058,
+          "description": "target-history input stable",
+          "expected": 0.1,
+          "op": "<",
+          "pointer": "/metrics/feature_psi/units_sold_roll_mean_28d_off7d",
+          "satisfied": true,
+          "source": "diagnostic_summary"
+        }
+      ],
+      "experiment_config_hash": "084c247d703f6339e3b28b3fc3426dda8d8793bc6de0794cfe761cac529fb8f5",
+      "experiment_id": "h3_recency_weighting",
+      "hypothesis": {
+        "allowed_development_partition": "baseline_eval",
+        "baseline_model": "hist_gradient_boosting",
+        "declared_changes": [
+          "training_weighting"
+        ],
+        "evaluation_metric": "mae",
+        "expected_direction": "decrease",
+        "exploratory": false,
+        "hypothesis_id": "H3",
+        "observed_problem": "The model over-forecasts the recent period although its target-history inputs barely shifted, suggesting reliance on demand levels learned across the whole multi-year training window.",
+        "proposed_modification": "Weight training rows by recency with an exponential half-life of 365 days (weights normalised to mean 1) so recent levels and trends carry more influence.",
+        "success_threshold": 0.005,
+        "supporting_evidence": [
+          {
+            "description": "recent bias positive (over-forecasting)",
+            "op": ">",
+            "pointer": "/metrics/performance/hist_gradient_boosting/bias/1",
+            "source": "diagnostic_summary",
+            "value": 0
+          },
+          {
+            "description": "bias magnitude indicator triggered",
+            "op": "==",
+            "pointer": "/metrics/indicators/hist_gradient_boosting/bias_magnitude_worsened",
+            "source": "diagnostic_summary",
+            "value": true
+          },
+          {
+            "description": "target-history input stable",
+            "op": "<",
+            "pointer": "/metrics/feature_psi/units_sold_roll_mean_28d_off7d",
+            "source": "diagnostic_summary",
+            "value": 0.1
+          }
+        ]
+      },
+      "modified_variables": {
+        "training_weighting": {
+          "half_life_days": 365,
+          "scheme": "exponential_recency"
+        }
+      },
+      "n_features": 34,
+      "selection": {
+        "decision": "rejected",
+        "reasons": [
+          "mae improvement 0.0326% below required 0.5000%"
+        ]
+      },
+      "status": "evaluated"
+    }
+  ],
+  "identity": {
+    "baseline_config_hash": "56e341595d11782b2ba79abf1f1c011de82351053f50ffc1a1773c4cab4a2bde",
+    "baseline_model": "hist_gradient_boosting@baseline-v1",
+    "baseline_run_id": "retail_baseline-baseline-v1",
+    "data_fingerprint": "e642fffc646ba3444da387bdca6ffaead5c06ccf6b632ada52786d4f830b9c42",
+    "diagnostic_run_id": "retail_baseline_drift-drift-v1",
+    "experiment_config_hashes": {
+      "h1_poisson_loss": "715b317760753722c708342156fe80d26a00286ad3667a28ab45065d80e805fe",
+      "h2_relative_price_inputs": "837f5bfba0c28dad2d77f2fc216ac2079d0ded4295dd434a0fd343e5b2b47748",
+      "h3_recency_weighting": "084c247d703f6339e3b28b3fc3426dda8d8793bc6de0794cfe761cac529fb8f5"
+    },
+    "feature_fingerprint": "99f9e489b705660177a7e79948a13d890ec0ef58335da0a2b80befc93b49a6d6",
+    "optimization_config_hash": "a6600aee0a22a6cd4f95a7f5985ef36ded9159c88320a078eb54754be18a0660",
+    "optimization_run_id": "retail_hgb_drift_response-opt-v1",
+    "partition_fingerprint": "ef28f9afb00565d7eb914ab1c37ea5b26148e9d4d4a28e93b1b19143404a8dd4"
+  },
+  "metrics": {
+    "baseline_development": {
+      "bias": -0.035035029150784394,
+      "mae": 9.192933429582569,
+      "normalized_bias": -0.0009399263977138196,
+      "r2": 0.8317075887066017,
+      "rmse": 15.235664700707733
+    },
+    "candidates": {
+      "h1_poisson_loss": {
+        "bias": -0.11983191888329302,
+        "mae": 9.174079473801466,
+        "normalized_bias": -0.0032148734160418564,
+        "r2": 0.8308016068484957,
+        "rmse": 15.276619335952581
+      },
+      "h2_relative_price_inputs": {
+        "bias": -0.11555775295145171,
+        "mae": 9.181359963938402,
+        "normalized_bias": -0.0031002052828926993,
+        "r2": 0.8320665594679651,
+        "rmse": 15.219407052239317
+      },
+      "h3_recency_weighting": {
+        "bias": 0.014610307068014604,
+        "mae": 9.189940295481824,
+        "normalized_bias": 0.0003919680852220517,
+        "r2": 0.8303476981377234,
+        "rmse": 15.297096912885118
+      }
+    },
+    "decisions": {
+      "h1_poisson_loss": "rejected",
+      "h2_relative_price_inputs": "rejected",
+      "h3_recency_weighting": "rejected"
+    }
+  },
+  "partitions_not_used": [
+    "recent_diagnostic (targets never read)",
+    "recent_holdout (until freeze)"
+  ],
+  "record_type": "optimization_experiments",
+  "selection_rules": {
+    "max_rmse_relative_increase": 0.02,
+    "min_relative_improvement": 0.005,
+    "partition": "baseline_eval",
+    "primary_metric": "mae",
+    "tie_breakers": [
+      "rmse",
+      "abs_bias"
+    ]
+  }
+}

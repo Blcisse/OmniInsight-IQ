@@ -39,6 +39,7 @@ class RandomForestParams(_Params):
 
 
 class HistGradientBoostingParams(_Params):
+    loss: Literal["squared_error", "poisson"] = "squared_error"
     learning_rate: float = Field(default=0.1, gt=0, le=1)
     max_iter: int = Field(default=100, ge=1, le=10000)
     max_depth: int | None = Field(default=None, ge=1)
@@ -74,6 +75,8 @@ class RandomForestForecaster(BaseForecastModel):
     Missing values are handled natively by scikit-learn's tree splitter.
     """
 
+    supports_sample_weight = True
+
     def __init__(self, spec: ModelSpec) -> None:
         super().__init__(spec)
         self.params = _parse(RandomForestParams, spec)
@@ -92,7 +95,8 @@ class RandomForestForecaster(BaseForecastModel):
         )
 
     def _fit(self, X: pd.DataFrame, y: pd.Series) -> None:
-        self.estimator_ = self.build_estimator().fit(X.to_numpy(dtype=float), y.to_numpy())
+        self.estimator_ = self.build_estimator().fit(X.to_numpy(dtype=float), y.to_numpy(),
+                                                     sample_weight=self._fit_sample_weight)
 
     def _predict(self, X: pd.DataFrame) -> np.ndarray:
         return self.estimator_.predict(X.to_numpy(dtype=float))
@@ -104,6 +108,8 @@ class HistGradientBoostingForecaster(BaseForecastModel):
     Early stopping is disabled: it would draw a random (non-chronological) validation split.
     """
 
+    supports_sample_weight = True
+
     def __init__(self, spec: ModelSpec) -> None:
         super().__init__(spec)
         self.params = _parse(HistGradientBoostingParams, spec)
@@ -111,7 +117,7 @@ class HistGradientBoostingForecaster(BaseForecastModel):
     def build_estimator(self, categorical_mask: list[bool]) -> HistGradientBoostingRegressor:
         p = self.params
         return HistGradientBoostingRegressor(
-            loss="squared_error",
+            loss=getattr(p, "loss", "squared_error"),
             learning_rate=p.learning_rate,
             max_iter=p.max_iter,
             max_depth=p.max_depth,
@@ -136,7 +142,8 @@ class HistGradientBoostingForecaster(BaseForecastModel):
         for col in self.categorical_features_:
             if X[col].max() >= self.params.max_bins:
                 raise ModelConfigError(f"categorical {col!r} has codes >= max_bins={self.params.max_bins}")
-        self.estimator_ = self.build_estimator(mask).fit(self._matrix(X), y.to_numpy())
+        self.estimator_ = self.build_estimator(mask).fit(self._matrix(X), y.to_numpy(),
+                                                         sample_weight=self._fit_sample_weight)
 
     def _predict(self, X: pd.DataFrame) -> np.ndarray:
         return self.estimator_.predict(self._matrix(X))
@@ -145,6 +152,8 @@ class HistGradientBoostingForecaster(BaseForecastModel):
 class RidgeForecaster(BaseForecastModel):
     """Ridge regression: median imputation + standard scaling for numeric inputs,
     one-hot encoding (unknown categories ignored) for categorical codes."""
+
+    supports_sample_weight = True
 
     def __init__(self, spec: ModelSpec) -> None:
         super().__init__(spec)
@@ -173,7 +182,8 @@ class RidgeForecaster(BaseForecastModel):
     def _fit(self, X: pd.DataFrame, y: pd.Series) -> None:
         categorical = [c for c in X.columns if c in self.categorical_features_]
         numeric = [c for c in X.columns if c not in self.categorical_features_]
-        self.estimator_ = self.build_estimator(numeric, categorical).fit(self._frame(X), y.to_numpy())
+        self.estimator_ = self.build_estimator(numeric, categorical).fit(
+            self._frame(X), y.to_numpy(), ridge__sample_weight=self._fit_sample_weight)
 
     def _predict(self, X: pd.DataFrame) -> np.ndarray:
         return self.estimator_.predict(self._frame(X))

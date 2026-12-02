@@ -1,0 +1,199 @@
+{
+  "schema_version": "1.0",
+  "optimization_id": "retail_hgb_drift_response",
+  "optimization_version": "opt-v1",
+  "description": "Controlled optimization of the selected baseline model (hist_gradient_boosting@baseline-v1) motivated by the retail_baseline_drift-drift-v1 diagnostics. One principal change per experiment; selection on baseline_eval only; one-time verification on recent_holdout after freeze.",
+  "baseline_config": "domains/forecasting/configs/retail/baseline.json",
+  "baseline_version": "baseline-v1",
+  "baseline_model": "hist_gradient_boosting",
+  "diagnostic_config": "domains/forecasting/configs/retail/drift.json",
+  "models_dir": "domains/forecasting/artifacts/optimization",
+  "selection": {
+    "partition": "baseline_eval",
+    "primary_metric": "mae",
+    "min_relative_improvement": 0.005,
+    "max_rmse_relative_increase": 0.02,
+    "tie_breakers": [
+      "rmse",
+      "abs_bias"
+    ]
+  },
+  "verification": {
+    "min_relative_improvement": 0.005,
+    "regression_threshold": 0.005,
+    "relative_change_min_denominator": 1e-09
+  },
+  "reporting": {
+    "target_label": "Units sold",
+    "time_label": "Date",
+    "representative_entity": {
+      "store_id": "S01",
+      "product_id": "P001"
+    },
+    "residual_model": "hist_gradient_boosting"
+  },
+  "experiments": [
+    {
+      "experiment_id": "h1_poisson_loss",
+      "hypothesis": {
+        "hypothesis_id": "H1",
+        "baseline_model": "hist_gradient_boosting",
+        "observed_problem": "Recent over-forecasting concentrates on high-volume promotion rows and the residual distribution shifted; a squared-error loss treats count noise as constant-variance and additive.",
+        "supporting_evidence": [
+          {
+            "source": "drift_metrics",
+            "pointer": "/segments[model_label=hist_gradient_boosting,dimension=promo,segment=1.0]/bias_recent",
+            "op": ">",
+            "value": 10,
+            "description": "recent bias on promotion rows is large"
+          },
+          {
+            "source": "diagnostic_summary",
+            "pointer": "/metrics/indicators/hist_gradient_boosting/residual_distribution_shift",
+            "op": "==",
+            "value": true,
+            "description": "residual distribution shift indicator triggered"
+          }
+        ],
+        "proposed_modification": "Use the Poisson loss (log link) of HistGradientBoosting so effects combine multiplicatively and variance scales with demand; all other settings unchanged.",
+        "declared_changes": [
+          "params"
+        ],
+        "expected_direction": "decrease",
+        "evaluation_metric": "mae",
+        "success_threshold": 0.005,
+        "allowed_development_partition": "baseline_eval"
+      },
+      "model": {
+        "name": "hist_gradient_boosting",
+        "seed": 42,
+        "artifact_version": "opt-v1",
+        "params": {
+          "learning_rate": 0.05,
+          "max_iter": 300,
+          "max_depth": null,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 40,
+          "l2_regularization": 1.0,
+          "max_bins": 255,
+          "loss": "poisson"
+        }
+      }
+    },
+    {
+      "experiment_id": "h2_relative_price_inputs",
+      "hypothesis": {
+        "hypothesis_id": "H2",
+        "baseline_model": "hist_gradient_boosting",
+        "observed_problem": "Absolute price-level inputs show the largest non-seasonal distribution shift, while discount depth is stable; splits on absolute price levels may not transfer when the price level moves.",
+        "supporting_evidence": [
+          {
+            "source": "diagnostic_summary",
+            "pointer": "/metrics/feature_psi/regular_price",
+            "op": ">=",
+            "value": 0.25,
+            "description": "regular_price PSI in the major band"
+          },
+          {
+            "source": "diagnostic_summary",
+            "pointer": "/feature_drift_overview/flagged_non_seasonal",
+            "op": "contains",
+            "value": "regular_price",
+            "description": "regular_price flagged"
+          },
+          {
+            "source": "diagnostic_summary",
+            "pointer": "/metrics/feature_psi/discount_depth",
+            "op": "<",
+            "value": 0.1,
+            "description": "relative discount depth stable"
+          }
+        ],
+        "proposed_modification": "Remove the absolute price-level inputs (price, regular_price, log_price, price_roll_mean_28d_off7d) and keep relative price inputs (price_vs_reference, discount_depth) and promotion inputs.",
+        "declared_changes": [
+          "feature_exclusions"
+        ],
+        "expected_direction": "decrease",
+        "evaluation_metric": "mae",
+        "success_threshold": 0.005,
+        "allowed_development_partition": "baseline_eval"
+      },
+      "model": {
+        "name": "hist_gradient_boosting",
+        "seed": 42,
+        "artifact_version": "opt-v1",
+        "params": {
+          "learning_rate": 0.05,
+          "max_iter": 300,
+          "max_depth": null,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 40,
+          "l2_regularization": 1.0,
+          "max_bins": 255
+        }
+      },
+      "feature_exclusions": [
+        "price",
+        "regular_price",
+        "log_price",
+        "price_roll_mean_28d_off7d"
+      ]
+    },
+    {
+      "experiment_id": "h3_recency_weighting",
+      "hypothesis": {
+        "hypothesis_id": "H3",
+        "baseline_model": "hist_gradient_boosting",
+        "observed_problem": "The model over-forecasts the recent period although its target-history inputs barely shifted, suggesting reliance on demand levels learned across the whole multi-year training window.",
+        "supporting_evidence": [
+          {
+            "source": "diagnostic_summary",
+            "pointer": "/metrics/performance/hist_gradient_boosting/bias/1",
+            "op": ">",
+            "value": 0,
+            "description": "recent bias positive (over-forecasting)"
+          },
+          {
+            "source": "diagnostic_summary",
+            "pointer": "/metrics/indicators/hist_gradient_boosting/bias_magnitude_worsened",
+            "op": "==",
+            "value": true,
+            "description": "bias magnitude indicator triggered"
+          },
+          {
+            "source": "diagnostic_summary",
+            "pointer": "/metrics/feature_psi/units_sold_roll_mean_28d_off7d",
+            "op": "<",
+            "value": 0.1,
+            "description": "target-history input stable"
+          }
+        ],
+        "proposed_modification": "Weight training rows by recency with an exponential half-life of 365 days (weights normalised to mean 1) so recent levels and trends carry more influence.",
+        "declared_changes": [
+          "training_weighting"
+        ],
+        "expected_direction": "decrease",
+        "evaluation_metric": "mae",
+        "success_threshold": 0.005,
+        "allowed_development_partition": "baseline_eval"
+      },
+      "model": {
+        "name": "hist_gradient_boosting",
+        "seed": 42,
+        "artifact_version": "opt-v1",
+        "params": {
+          "learning_rate": 0.05,
+          "max_iter": 300,
+          "max_depth": null,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 40,
+          "l2_regularization": 1.0,
+          "max_bins": 255
+        }
+      },
+      "training_weighting": "exponential_recency",
+      "recency_half_life_days": 365
+    }
+  ],
+  "float_tolerance": 1e-09
+}

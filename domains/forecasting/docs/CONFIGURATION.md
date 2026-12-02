@@ -171,6 +171,94 @@ forecast = forecast_pinned(
 )
 ```
 
+## Drift diagnostics (`configs/<industry>/drift.json`)
+
+The drift configuration is separate from the baseline configuration, so the baseline's
+configuration hash (and therefore its artifact provenance) never changes.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `diagnostic_id`, `diagnostic_version` | — | Diagnostic run id `<id>-<version>` |
+| `baseline_config`, `baseline_version` | — | The pinned baseline to diagnose |
+| `reference_partition` / `recent_partition` | `baseline_eval` / `recent_diagnostic` | `recent_holdout` is not allowed |
+| `thresholds.mae_relative_increase`, `rmse_relative_increase` | `0.10` | Performance deterioration (10 % worse) |
+| `thresholds.abs_normalized_bias_increase` | `0.05` | Bias drift: |bias| / mean actual grows by 5 points |
+| `thresholds.residual_ks_alpha` / `residual_ks_min_statistic` | `0.01` / `0.05` | Residual drift: Holm-adjusted p and effect-size floor |
+| `thresholds.feature_ks_alpha` / `feature_ks_min_statistic` | `0.01` / `0.10` | Feature KS drift (continuous inputs only) |
+| `thresholds.psi_moderate` / `psi_major` | `0.10` / `0.25` | Conventional PSI heuristics |
+| `thresholds.min_samples` | `100` | Below this a model is classified inconclusive |
+| `psi.n_bins` / `epsilon` / `discrete_max_levels` | `10` / `1e-4` / `12` | Reference-quantile bins; fraction floor; inputs with ≤ 12 reference levels are binned by level |
+| `segmentation.segment_columns` | `[]` | Extra segment dimensions (entity keys are always included) |
+| `segmentation.time_period_days` / `min_segment_size` | `7` / `100` | Period breakdown; smaller segments are skipped |
+| `seasonal_features` | `[]` | Calendar-position inputs excluded from the feature indicator |
+| `multiple_testing` | `"holm"` | `holm` or `none` |
+
+The thresholds are a-priori defaults; they were not tuned on the recent period.
+
+Run (read-only; re-running verifies the stored record and writes nothing):
+
+```bash
+PYTHONPATH=backend python -m src.app.services.forecasting_retail.run --config domains/forecasting/configs/retail/drift.json --stage drift
+```
+
+The stage requires the baseline artifacts and `baseline_record.json` (it never retrains) and
+fails with exit code 2 if they are missing or inconsistent. `--output-dir` redirects the
+diagnostic outputs (for a reproducibility repeat).
+
+| Path (`results/<experiment_id>/diagnostics/<diagnostic_run_id>/`) | Contents |
+|---|---|
+| `diagnostic_summary.json` | Identity, thresholds, rules, per-model indicators and classification, integrity (hashes before/after), limitations |
+| `drift_metrics.json` | Reference/recent metrics and changes, residual statistics and KS, tail shares, segment breakdowns |
+| `feature_drift.json` | Per-input PSI (bins, fractions), KS, descriptive statistics, flags |
+| `diagnostic_summary.md` | Concise human-readable summary |
+
+## Controlled optimization (`configs/<industry>/optimization/<id>.json`)
+
+| Key | Meaning |
+|---|---|
+| `optimization_id`, `optimization_version` | Run id `<id>-<version>` |
+| `baseline_config`, `baseline_version`, `baseline_model` | The pinned baseline and the model being optimized |
+| `diagnostic_config` | The drift configuration whose stored results provide the evidence |
+| `models_dir` | Candidate artifacts (default `domains/forecasting/artifacts/optimization`, not committed) |
+| `selection` | `partition` (`baseline_eval` only), `primary_metric`, `min_relative_improvement` (0.005), `max_rmse_relative_increase` (0.02), `tie_breakers` |
+| `verification` | `min_relative_improvement` (0.005) and `regression_threshold` (0.005) for the one-time holdout comparison |
+| `reporting` | `target_label`, `time_label`, `representative_entity`, `residual_model` |
+| `experiments[]` | `experiment_id`, `hypothesis`, `model` (same estimator family as the baseline, explicit `artifact_version`), optional `feature_exclusions`, `training_weighting` (`none` / `exponential_recency` + `recency_half_life_days`) |
+
+Each `hypothesis` has an id, the observed problem, `supporting_evidence` (checks of the form
+`{source, pointer, op, value}` against `diagnostic_summary`, `drift_metrics` or `feature_drift`,
+for example `/segments[model_label=m,dimension=d,segment=s]/bias_recent`), the proposed
+modification, `declared_changes` (`params`, `seed`, `feature_exclusions`, `training_weighting`),
+the evaluation metric and the success threshold. Unsupported evidence or undeclared changes stop
+the run before any training. `hist_gradient_boosting` also accepts `loss`
+(`squared_error` / `poisson`).
+
+Run:
+
+```bash
+PYTHONPATH=backend python -m src.app.services.forecasting_retail.run --config domains/forecasting/configs/retail/optimization/hgb_drift_response.json --stage optimize
+```
+
+```bash
+PYTHONPATH=backend python -m src.app.services.forecasting_retail.run --config domains/forecasting/configs/retail/optimization/hgb_drift_response.json --stage report
+```
+
+`optimize` refuses to run again on a finalized output directory. For a reproduction, use
+`--output-dir <dir> --candidate-models-dir <dir>`. `report` only reads stored records.
+
+| Output (`results/<experiment_id>/optimization/<id>-<version>/`) | Written by | Contents |
+|---|---|---|
+| `optimization_experiments.json` | optimize | Every experiment: hypothesis, evidence, changes, controls, artifact, metrics, decision |
+| `selection_record.json` | optimize | Frozen pre-holdout selection and methodology |
+| `final_verification.json` | optimize | Holdout comparison (or why it was skipped), classification, integrity hashes |
+| `development_predictions.csv`, `holdout_predictions.csv` | optimize | Keyed predictions (holdout file only if a candidate qualified) |
+| `metrics.json`, `predictions.csv`, `report.md` | report | Summary metrics, unified predictions, technical report |
+| `figures/*.png` | report | `actual_vs_predicted`, `model_comparison`, `drift_comparison`, `residual_diagnostics`, `baseline_vs_optimized`, `forecast_comparison` |
+
+`predictions.csv` columns: `run_id, partition, row_order, <entity keys>, <time>, actual,
+baseline_prediction, optimized_prediction, baseline_residual, optimized_residual`
+(residual = prediction − actual; `optimized_*` empty when no candidate was selected).
+
 Run the isolated test suite:
 
 ```bash

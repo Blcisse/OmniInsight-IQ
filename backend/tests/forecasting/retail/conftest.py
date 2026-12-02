@@ -31,3 +31,18 @@ def validated(synthetic, scenario):
 @pytest.fixture(scope="session")
 def prepared(scenario, validated):
     return scenario.prepare(validated, synthetic=True)
+
+
+@pytest.fixture(scope="session")
+def baseline_run(tmp_path_factory, scenario):
+    """Full retail baseline (generate → train → evaluate) into temporary directories, built once per session."""
+    from src.app.services.forecasting_retail import run as cli
+
+    root = tmp_path_factory.mktemp("cd3")
+    data_dir, models_dir, results_dir = root / "data", root / "models", root / "results"
+    cli.run_generate(scenario, data_dir)
+    train = cli.run_train(scenario, models_dir=models_dir, results_dir=results_dir, data_dir=data_dir)
+    evaluate = cli.run_evaluate(scenario, models_dir=models_dir, results_dir=results_dir, data_dir=data_dir)
+    out = results_dir / "retail_baseline" / "baseline-v1"
+    return {"root": root, "data_dir": data_dir, "models_dir": models_dir, "results_dir": results_dir, "out": out,
+            "train": train, "evaluate": evaluate}

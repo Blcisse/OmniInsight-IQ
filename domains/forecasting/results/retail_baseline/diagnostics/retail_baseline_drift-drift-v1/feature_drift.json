@@ -1,0 +1,2295 @@
+{
+  "features": [
+    {
+      "counts_toward_indicator": true,
+      "feature": "price",
+      "flagged": true,
+      "kind": "numeric",
+      "ks": {
+        "n_recent": 11200,
+        "n_reference": 16800,
+        "p_value": 1.54561752347401e-85,
+        "statistic": 0.1205357142857143,
+        "status": "ok"
+      },
+      "ks_p_adjusted": 2.472988037558416e-84,
+      "ks_significant": true,
+      "psi": {
+        "bins": [
+          "(-inf, 2.202]",
+          "(2.202, 3.546]",
+          "(3.546, 4.76]",
+          "(4.76, 5.95]",
+          "(5.95, 6.29]",
+          "(6.29, 8.32]",
+          "(8.32, 8.92]",
+          "(8.92, 10.17]",
+          "(10.17, 11.26]",
+          "(11.26, inf]"
+        ],
+        "method": "quantile_bins",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.1923099650001477,
+        "recent_fractions": [
+          0.07,
+          0.09625,
+          0.10258928571428572,
+          0.096875,
+          0.033482142857142856,
+          0.14,
+          0.08428571428571428,
+          0.16553571428571429,
+          0.05732142857142857,
+          0.1536607142857143
+        ],
+        "reference_fractions": [
+          0.10000000000000002,
+          0.10000000000000002,
+          0.10267857142857144,
+          0.09940476190476191,
+          0.10440476190476192,
+          0.09505952380952383,
+          0.0999404761904762,
+          0.10113095238095239,
+          0.09976190476190477,
+          0.09761904761904763
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "moderate",
+      "recent_stats": {
+        "mean": 7.236243750000001,
+        "median": 6.67,
+        "missing_rate": 0.0,
+        "std": 3.2892011747172947
+      },
+      "reference_stats": {
+        "mean": 6.937426785714286,
+        "median": 6.29,
+        "missing_rate": 0.0,
+        "std": 3.1341891561874005
+      },
+      "seasonal": false
+    },
+    {
+      "counts_toward_indicator": true,
+      "feature": "regular_price",
+      "flagged": true,
+      "kind": "numeric",
+      "ks": {
+        "n_recent": 11200,
+        "n_reference": 16800,
+        "p_value": 1.745788450186521e-105,
+        "statistic": 0.1338690476190476,
+        "status": "ok"
+      },
+      "ks_p_adjusted": 2.967840365317086e-104,
+      "ks_significant": true,
+      "psi": {
+        "bins": [
+          "(-inf, 3.057]",
+          "(3.057, 3.858]",
+          "(3.858, 5.098]",
+          "(5.098, 5.97]",
+          "(5.97, 7.145]",
+          "(7.145, 8.42]",
+          "(8.42, 9.2]",
+          "(9.2, 10.27]",
+          "(10.27, 11.29]",
+          "(11.29, inf]"
+        ],
+        "method": "quantile_bins",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.8566361269244045,
+        "recent_fractions": [
+          0.09999000099990002,
+          0.09999000099990002,
+          0.09999000099990002,
+          0.04999500049995001,
+          0.14998500149985,
+          9.999000099990002e-05,
+          0.14641393003556788,
+          0.14034310854628823,
+          0.05320896481780393,
+          0.15998400159984003
+        ],
+        "reference_fractions": [
+          0.1,
+          0.1,
+          0.1,
+          0.105,
+          0.095,
+          0.10053571428571428,
+          0.09958333333333333,
+          0.10321428571428572,
+          0.10238095238095238,
+          0.09428571428571429
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "major",
+      "recent_stats": {
+        "mean": 7.416258928571429,
+        "median": 7.575,
+        "missing_rate": 0.0,
+        "std": 3.2856167953080084
+      },
+      "reference_stats": {
+        "mean": 7.056545833333334,
+        "median": 7.145,
+        "missing_rate": 0.0,
+        "std": 3.1609511101300947
+      },
+      "seasonal": false
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "promo",
+      "flagged": false,
+      "kind": "numeric",
+      "ks": null,
+      "ks_p_adjusted": null,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "0.0",
+          "1.0"
+        ],
+        "method": "discrete_levels",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.04238156248320238,
+        "recent_fractions": [
+          0.8586607142857143,
+          0.14133928571428572
+        ],
+        "reference_fractions": [
+          0.9221428571428572,
+          0.07785714285714286
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "mean": 0.14133928571428572,
+        "median": 0.0,
+        "missing_rate": 0.0,
+        "std": 0.3483867519473584
+      },
+      "reference_stats": {
+        "mean": 0.07785714285714286,
+        "median": 0.0,
+        "missing_rate": 0.0,
+        "std": 0.26795462666999764
+      },
+      "seasonal": false
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "cal_day_of_week",
+      "flagged": false,
+      "kind": "numeric",
+      "ks": null,
+      "ks_p_adjusted": null,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "0.0",
+          "1.0",
+          "2.0",
+          "3.0",
+          "4.0",
+          "5.0",
+          "6.0"
+        ],
+        "method": "discrete_levels",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.0,
+        "recent_fractions": [
+          0.14285714285714288,
+          0.14285714285714288,
+          0.14285714285714288,
+          0.14285714285714288,
+          0.14285714285714288,
+          0.14285714285714288,
+          0.14285714285714288
+        ],
+        "reference_fractions": [
+          0.14285714285714288,
+          0.14285714285714288,
+          0.14285714285714288,
+          0.14285714285714288,
+          0.14285714285714288,
+          0.14285714285714288,
+          0.14285714285714288
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "mean": 3.0,
+        "median": 3.0,
+        "missing_rate": 0.0,
+        "std": 2.0000892916936848
+      },
+      "reference_stats": {
+        "mean": 3.0,
+        "median": 3.0,
+        "missing_rate": 0.0,
+        "std": 2.0000595264669685
+      },
+      "seasonal": true
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "cal_day_of_month",
+      "flagged": false,
+      "kind": "numeric",
+      "ks": {
+        "n_recent": 11200,
+        "n_reference": 16800,
+        "p_value": 0.027197305899990254,
+        "statistic": 0.017857142857142856,
+        "status": "ok"
+      },
+      "ks_p_adjusted": 0.05439461179998051,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "(-inf, 5]",
+          "(5, 7]",
+          "(7, 10]",
+          "(10, 13]",
+          "(13, 16]",
+          "(16, 19]",
+          "(19, 21]",
+          "(21, 24]",
+          "(24, 27]",
+          "(27, inf]"
+        ],
+        "method": "quantile_bins",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.000687576709058598,
+        "recent_fractions": [
+          0.12500000000000003,
+          0.07142857142857144,
+          0.10714285714285715,
+          0.10714285714285715,
+          0.10714285714285715,
+          0.10714285714285715,
+          0.07142857142857144,
+          0.10714285714285715,
+          0.10714285714285715,
+          0.0892857142857143
+        ],
+        "reference_fractions": [
+          0.130952380952381,
+          0.07142857142857144,
+          0.10714285714285715,
+          0.10714285714285715,
+          0.10714285714285715,
+          0.10714285714285715,
+          0.07142857142857144,
+          0.10714285714285715,
+          0.10714285714285715,
+          0.08333333333333334
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "mean": 15.964285714285714,
+        "median": 16.0,
+        "missing_rate": 0.0,
+        "std": 8.155039080598092
+      },
+      "reference_stats": {
+        "mean": 15.821428571428571,
+        "median": 16.0,
+        "missing_rate": 0.0,
+        "std": 8.269755115868083
+      },
+      "seasonal": true
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "cal_month",
+      "flagged": true,
+      "kind": "numeric",
+      "ks": null,
+      "ks_p_adjusted": null,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "6.0",
+          "7.0",
+          "8.0",
+          "10.0",
+          "9.0"
+        ],
+        "method": "discrete_levels",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 16.62418196370958,
+        "recent_fractions": [
+          9.997000899730082e-05,
+          9.997000899730082e-05,
+          9.997000899730082e-05,
+          0.5177018323074507,
+          0.4819982576655575
+        ],
+        "reference_fractions": [
+          0.30946191714038146,
+          0.36897382428276254,
+          0.3213642985688577,
+          9.998000399920017e-05,
+          9.998000399920017e-05
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 1.0,
+        "unseen_levels": [
+          "10.0",
+          "9.0"
+        ]
+      },
+      "psi_band": "major",
+      "recent_stats": {
+        "mean": 9.517857142857142,
+        "median": 10.0,
+        "missing_rate": 0.0,
+        "std": 0.4997033293835068
+      },
+      "reference_stats": {
+        "mean": 7.011904761904762,
+        "median": 7.0,
+        "missing_rate": 0.0,
+        "std": 0.7942595344627273
+      },
+      "seasonal": true
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "cal_week_of_year",
+      "flagged": true,
+      "kind": "numeric",
+      "ks": {
+        "n_recent": 11200,
+        "n_reference": 16800,
+        "p_value": 0.0,
+        "statistic": 1.0,
+        "status": "ok"
+      },
+      "ks_p_adjusted": 0.0,
+      "ks_significant": true,
+      "psi": {
+        "bins": [
+          "(-inf, 24]",
+          "(24, 25]",
+          "(25, 27]",
+          "(27, 28]",
+          "(28, 29]",
+          "(29, 30]",
+          "(30, 31]",
+          "(31, 33]",
+          "(33, 34]",
+          "(34, inf]"
+        ],
+        "method": "quantile_bins",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 9.979447057518012,
+        "recent_fractions": [
+          9.991008092716556e-05,
+          9.991008092716556e-05,
+          9.991008092716556e-05,
+          9.991008092716556e-05,
+          9.991008092716556e-05,
+          9.991008092716556e-05,
+          9.991008092716556e-05,
+          9.991008092716556e-05,
+          9.991008092716556e-05,
+          0.9991008092716556
+        ],
+        "reference_fractions": [
+          0.13095238095238096,
+          0.08333333333333333,
+          0.16666666666666666,
+          0.08333333333333333,
+          0.08333333333333333,
+          0.08333333333333333,
+          0.08333333333333333,
+          0.16666666666666666,
+          0.08333333333333333,
+          0.03571428571428571
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "major",
+      "recent_stats": {
+        "mean": 39.92857142857143,
+        "median": 40.0,
+        "missing_rate": 0.0,
+        "std": 2.344224523991204
+      },
+      "reference_stats": {
+        "mean": 28.928571428571427,
+        "median": 29.0,
+        "missing_rate": 0.0,
+        "std": 3.4874472858523107
+      },
+      "seasonal": true
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "cal_is_weekend",
+      "flagged": false,
+      "kind": "numeric",
+      "ks": null,
+      "ks_p_adjusted": null,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "0.0",
+          "1.0"
+        ],
+        "method": "discrete_levels",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.0,
+        "recent_fractions": [
+          0.7142857142857143,
+          0.2857142857142857
+        ],
+        "reference_fractions": [
+          0.7142857142857143,
+          0.2857142857142857
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "mean": 0.2857142857142857,
+        "median": 0.0,
+        "missing_rate": 0.0,
+        "std": 0.45177412039035264
+      },
+      "reference_stats": {
+        "mean": 0.2857142857142857,
+        "median": 0.0,
+        "missing_rate": 0.0,
+        "std": 0.45176739711096014
+      },
+      "seasonal": true
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "cal_day_of_year_sin",
+      "flagged": true,
+      "kind": "numeric",
+      "ks": {
+        "n_recent": 11200,
+        "n_reference": 16800,
+        "p_value": 0.0,
+        "statistic": 1.0,
+        "status": "ok"
+      },
+      "ks_p_adjusted": 0.0,
+      "ks_significant": true,
+      "psi": {
+        "bins": [
+          "(-inf, -0.729558]",
+          "(-0.729558, -0.628763]",
+          "(-0.628763, -0.501242]",
+          "(-0.501242, -0.377708]",
+          "(-0.377708, -0.238664]",
+          "(-0.238664, -0.0945367]",
+          "(-0.0945367, 0.0430222]",
+          "(0.0430222, 0.196673]",
+          "(0.196673, 0.329408]",
+          "(0.329408, inf]"
+        ],
+        "method": "quantile_bins",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 8.14800235106917,
+        "recent_fractions": [
+          0.9991008092716556,
+          9.991008092716556e-05,
+          9.991008092716556e-05,
+          9.991008092716556e-05,
+          9.991008092716556e-05,
+          9.991008092716556e-05,
+          9.991008092716556e-05,
+          9.991008092716556e-05,
+          9.991008092716556e-05,
+          9.991008092716556e-05
+        ],
+        "reference_fractions": [
+          0.10714285714285714,
+          0.09523809523809523,
+          0.10714285714285714,
+          0.09523809523809523,
+          0.09523809523809523,
+          0.10714285714285714,
+          0.09523809523809523,
+          0.10714285714285714,
+          0.09523809523809523,
+          0.09523809523809523
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "major",
+      "recent_stats": {
+        "mean": -0.9617299579050718,
+        "median": -0.9710910592402842,
+        "missing_rate": 0.0,
+        "std": 0.03405683565505087
+      },
+      "reference_stats": {
+        "mean": -0.21841886933805948,
+        "median": -0.23866392535577363,
+        "missing_rate": 0.0,
+        "std": 0.38507378606786347
+      },
+      "seasonal": true
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "cal_day_of_year_cos",
+      "flagged": true,
+      "kind": "numeric",
+      "ks": {
+        "n_recent": 11200,
+        "n_reference": 16800,
+        "p_value": 0.0,
+        "statistic": 1.0,
+        "status": "ok"
+      },
+      "ks_p_adjusted": 0.0,
+      "ks_significant": true,
+      "psi": {
+        "bins": [
+          "(-inf, -0.997001]",
+          "(-0.997001, -0.989314]",
+          "(-0.989314, -0.976938]",
+          "(-0.976938, -0.959933]",
+          "(-0.959933, -0.935333]",
+          "(-0.935333, -0.905193]",
+          "(-0.905193, -0.865307]",
+          "(-0.865307, -0.777597]",
+          "(-0.777597, -0.683919]",
+          "(-0.683919, inf]"
+        ],
+        "method": "quantile_bins",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 8.37813491481866,
+        "recent_fractions": [
+          9.991008092716556e-05,
+          9.991008092716556e-05,
+          9.991008092716556e-05,
+          9.991008092716556e-05,
+          9.991008092716556e-05,
+          9.991008092716556e-05,
+          9.991008092716556e-05,
+          9.991008092716556e-05,
+          9.991008092716556e-05,
+          0.9991008092716556
+        ],
+        "reference_fractions": [
+          0.11904761904761904,
+          0.08333333333333333,
+          0.10714285714285714,
+          0.09523809523809523,
+          0.09523809523809523,
+          0.10714285714285714,
+          0.09523809523809523,
+          0.10714285714285714,
+          0.09523809523809523,
+          0.09523809523809523
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "major",
+      "recent_stats": {
+        "mean": -0.004138880031610876,
+        "median": -0.00430337888938251,
+        "missing_rate": 0.0,
+        "std": 0.27185509361175414
+      },
+      "reference_stats": {
+        "mean": -0.8886919898565938,
+        "median": -0.9353333024576888,
+        "missing_rate": 0.0,
+        "std": 0.1193633039730141
+      },
+      "seasonal": true
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "is_holiday",
+      "flagged": false,
+      "kind": "numeric",
+      "ks": null,
+      "ks_p_adjusted": null,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "0.0",
+          "1.0"
+        ],
+        "method": "discrete_levels",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.05656256179306944,
+        "recent_fractions": [
+          0.9999000099990001,
+          9.999000099990002e-05
+        ],
+        "reference_fractions": [
+          0.9880952380952381,
+          0.011904761904761904
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "mean": 0.0,
+        "median": 0.0,
+        "missing_rate": 0.0,
+        "std": 0.0
+      },
+      "reference_stats": {
+        "mean": 0.011904761904761904,
+        "median": 0.0,
+        "missing_rate": 0.0,
+        "std": 0.10846077065602448
+      },
+      "seasonal": true
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "is_major_shopping_day",
+      "flagged": false,
+      "kind": "numeric",
+      "ks": null,
+      "ks_p_adjusted": null,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "0.0"
+        ],
+        "method": "discrete_levels",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.0,
+        "recent_fractions": [
+          1.0
+        ],
+        "reference_fractions": [
+          1.0
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "mean": 0.0,
+        "median": 0.0,
+        "missing_rate": 0.0,
+        "std": 0.0
+      },
+      "reference_stats": {
+        "mean": 0.0,
+        "median": 0.0,
+        "missing_rate": 0.0,
+        "std": 0.0
+      },
+      "seasonal": true
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "is_reduced_trading_day",
+      "flagged": false,
+      "kind": "numeric",
+      "ks": null,
+      "ks_p_adjusted": null,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "0.0"
+        ],
+        "method": "discrete_levels",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.0,
+        "recent_fractions": [
+          1.0
+        ],
+        "reference_fractions": [
+          1.0
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "mean": 0.0,
+        "median": 0.0,
+        "missing_rate": 0.0,
+        "std": 0.0
+      },
+      "reference_stats": {
+        "mean": 0.0,
+        "median": 0.0,
+        "missing_rate": 0.0,
+        "std": 0.0
+      },
+      "seasonal": true
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "is_christmas_season",
+      "flagged": false,
+      "kind": "numeric",
+      "ks": null,
+      "ks_p_adjusted": null,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "0.0"
+        ],
+        "method": "discrete_levels",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.0,
+        "recent_fractions": [
+          1.0
+        ],
+        "reference_fractions": [
+          1.0
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "mean": 0.0,
+        "median": 0.0,
+        "missing_rate": 0.0,
+        "std": 0.0
+      },
+      "reference_stats": {
+        "mean": 0.0,
+        "median": 0.0,
+        "missing_rate": 0.0,
+        "std": 0.0
+      },
+      "seasonal": true
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "days_to_next_holiday",
+      "flagged": true,
+      "kind": "numeric",
+      "ks": {
+        "n_recent": 11200,
+        "n_reference": 16800,
+        "p_value": 0.0,
+        "statistic": 0.6190476190476191,
+        "status": "ok"
+      },
+      "ks_p_adjusted": 0.0,
+      "ks_significant": true,
+      "psi": {
+        "bins": [
+          "(-inf, 6]",
+          "(6, 10]",
+          "(10, 15]",
+          "(15, 19]",
+          "(19, 23]",
+          "(23, 27]",
+          "(27, 30]",
+          "(30, inf]"
+        ],
+        "method": "quantile_bins",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 4.765631435802749,
+        "recent_fractions": [
+          9.9930048965724e-05,
+          9.9930048965724e-05,
+          9.9930048965724e-05,
+          9.9930048965724e-05,
+          9.9930048965724e-05,
+          9.9930048965724e-05,
+          0.99930048965724,
+          9.9930048965724e-05
+        ],
+        "reference_fractions": [
+          0.10713214392846432,
+          0.09522857238085716,
+          0.11903571547607146,
+          0.09522857238085716,
+          0.09522857238085716,
+          0.09522857238085716,
+          0.39281786107103583,
+          9.999000099990004e-05
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "major",
+      "recent_stats": {
+        "mean": 29.946428571428573,
+        "median": 30.0,
+        "missing_rate": 0.0,
+        "std": 0.29397879636698293
+      },
+      "reference_stats": {
+        "mean": 20.595238095238095,
+        "median": 23.0,
+        "missing_rate": 0.0,
+        "std": 9.480988207563858
+      },
+      "seasonal": true
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "days_since_last_holiday",
+      "flagged": true,
+      "kind": "numeric",
+      "ks": {
+        "n_recent": 11200,
+        "n_reference": 16800,
+        "p_value": 2.5100845578372994e-75,
+        "statistic": 0.11309523809523808,
+        "status": "ok"
+      },
+      "ks_p_adjusted": 3.514118380972219e-74,
+      "ks_significant": true,
+      "psi": {
+        "bins": [
+          "(-inf, 8]",
+          "(8, 13]",
+          "(13, 17]",
+          "(17, 21]",
+          "(21, 25.5]",
+          "(25.5, 30]",
+          "(30, inf]"
+        ],
+        "method": "quantile_bins",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.03847052978733305,
+        "recent_fractions": [
+          0.10713214392846429,
+          0.08927678660705358,
+          0.07142142928564287,
+          0.07142142928564287,
+          0.07142142928564287,
+          0.5892267916065537,
+          9.999000099990002e-05
+        ],
+        "reference_fractions": [
+          0.10713214392846429,
+          0.10713214392846429,
+          0.09522857238085715,
+          0.09522857238085715,
+          0.09522857238085715,
+          0.49995000499950004,
+          9.999000099990002e-05
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "mean": 23.25,
+        "median": 30.0,
+        "missing_rate": 0.0,
+        "std": 8.84276436699222
+      },
+      "reference_stats": {
+        "mean": 21.964285714285715,
+        "median": 25.5,
+        "missing_rate": 0.0,
+        "std": 9.064125814116203
+      },
+      "seasonal": true
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "units_sold_lag_7d",
+      "flagged": false,
+      "kind": "numeric",
+      "ks": {
+        "n_recent": 11200,
+        "n_reference": 16800,
+        "p_value": 6.728983061651921e-24,
+        "statistic": 0.06336309523809525,
+        "status": "ok"
+      },
+      "ks_p_adjusted": 7.401881367817113e-23,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "(-inf, 8]",
+          "(8, 12]",
+          "(12, 16]",
+          "(16, 21]",
+          "(21, 26]",
+          "(26, 32]",
+          "(32, 41]",
+          "(41, 52]",
+          "(52, 76]",
+          "(76, inf]"
+        ],
+        "method": "quantile_bins",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.025414305980902902,
+        "recent_fractions": [
+          0.13723214285714286,
+          0.10696428571428572,
+          0.10258928571428572,
+          0.11785714285714285,
+          0.09285714285714286,
+          0.10151785714285715,
+          0.11214285714285714,
+          0.08392857142857142,
+          0.07526785714285714,
+          0.06964285714285715
+        ],
+        "reference_fractions": [
+          0.11363095238095239,
+          0.09380952380952383,
+          0.09982142857142859,
+          0.11142857142857145,
+          0.09160714285714287,
+          0.09142857142857144,
+          0.10696428571428573,
+          0.09398809523809525,
+          0.09946428571428573,
+          0.09785714285714286
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "mean": 31.490714285714287,
+        "median": 23.0,
+        "missing_rate": 0.0,
+        "std": 29.609861680990075
+      },
+      "reference_stats": {
+        "mean": 36.56333333333333,
+        "median": 26.0,
+        "missing_rate": 0.0,
+        "std": 36.24704787799736
+      },
+      "seasonal": false
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "units_sold_lag_14d",
+      "flagged": false,
+      "kind": "numeric",
+      "ks": {
+        "n_recent": 11200,
+        "n_reference": 16800,
+        "p_value": 2.9393012730197734e-10,
+        "statistic": 0.04101190476190475,
+        "status": "ok"
+      },
+      "ks_p_adjusted": 2.0575108911138416e-09,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "(-inf, 8]",
+          "(8, 12]",
+          "(12, 16]",
+          "(16, 21]",
+          "(21, 26]",
+          "(26, 32]",
+          "(32, 40]",
+          "(40, 52]",
+          "(52, 75]",
+          "(75, inf]"
+        ],
+        "method": "quantile_bins",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.011125807926668882,
+        "recent_fractions": [
+          0.13464285714285715,
+          0.104375,
+          0.09723214285714285,
+          0.11482142857142857,
+          0.09071428571428572,
+          0.09732142857142857,
+          0.10053571428571428,
+          0.09589285714285714,
+          0.08125,
+          0.08321428571428571
+        ],
+        "reference_fractions": [
+          0.11285714285714285,
+          0.09488095238095239,
+          0.1000595238095238,
+          0.11202380952380953,
+          0.09107142857142857,
+          0.09208333333333334,
+          0.09839285714285714,
+          0.1031547619047619,
+          0.09672619047619048,
+          0.09875
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "mean": 33.193214285714284,
+        "median": 24.0,
+        "missing_rate": 0.0,
+        "std": 31.987987583002106
+      },
+      "reference_stats": {
+        "mean": 36.329523809523806,
+        "median": 26.0,
+        "missing_rate": 0.0,
+        "std": 35.784439191230526
+      },
+      "seasonal": false
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "units_sold_lag_21d",
+      "flagged": false,
+      "kind": "numeric",
+      "ks": {
+        "n_recent": 11200,
+        "n_reference": 16800,
+        "p_value": 0.0002447802775094575,
+        "statistic": 0.025863095238095157,
+        "status": "ok"
+      },
+      "ks_p_adjusted": 0.00097912111003783,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "(-inf, 8]",
+          "(8, 12]",
+          "(12, 16]",
+          "(16, 21]",
+          "(21, 26]",
+          "(26, 32]",
+          "(32, 40]",
+          "(40, 52]",
+          "(52, 75]",
+          "(75, inf]"
+        ],
+        "method": "quantile_bins",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.005095713059158278,
+        "recent_fractions": [
+          0.13053571428571428,
+          0.10205357142857142,
+          0.09598214285714286,
+          0.11080357142857143,
+          0.09053571428571429,
+          0.09526785714285714,
+          0.10169642857142858,
+          0.09598214285714286,
+          0.08526785714285715,
+          0.091875
+        ],
+        "reference_fractions": [
+          0.11333333333333333,
+          0.09523809523809523,
+          0.09863095238095237,
+          0.11083333333333334,
+          0.09232142857142857,
+          0.09357142857142857,
+          0.10023809523809524,
+          0.10172619047619047,
+          0.09619047619047619,
+          0.09791666666666667
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "mean": 34.42419642857143,
+        "median": 25.0,
+        "missing_rate": 0.0,
+        "std": 33.774192835429545
+      },
+      "reference_stats": {
+        "mean": 36.17946428571429,
+        "median": 26.0,
+        "missing_rate": 0.0,
+        "std": 35.367627773176366
+      },
+      "seasonal": false
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "units_sold_lag_28d",
+      "flagged": false,
+      "kind": "numeric",
+      "ks": {
+        "n_recent": 11200,
+        "n_reference": 16800,
+        "p_value": 0.032690871134927635,
+        "statistic": 0.017470238095238066,
+        "status": "ok"
+      },
+      "ks_p_adjusted": 0.05439461179998051,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "(-inf, 8]",
+          "(8, 12]",
+          "(12, 16]",
+          "(16, 21]",
+          "(21, 26]",
+          "(26, 32]",
+          "(32, 40]",
+          "(40, 52]",
+          "(52, 75]",
+          "(75, inf]"
+        ],
+        "method": "quantile_bins",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.002312552282409343,
+        "recent_fractions": [
+          0.1263392857142857,
+          0.09857142857142857,
+          0.09625,
+          0.11107142857142857,
+          0.08883928571428572,
+          0.09196428571428572,
+          0.10053571428571428,
+          0.09767857142857143,
+          0.09151785714285714,
+          0.09723214285714285
+        ],
+        "reference_fractions": [
+          0.1129761904761905,
+          0.09523809523809525,
+          0.09839285714285716,
+          0.11089285714285715,
+          0.0930952380952381,
+          0.09380952380952383,
+          0.09892857142857145,
+          0.10113095238095239,
+          0.0961309523809524,
+          0.09940476190476191
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "mean": 35.464732142857144,
+        "median": 25.0,
+        "missing_rate": 0.0,
+        "std": 35.14685437378734
+      },
+      "reference_stats": {
+        "mean": 36.389047619047616,
+        "median": 26.0,
+        "missing_rate": 0.0,
+        "std": 36.11510820725297
+      },
+      "seasonal": false
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "units_sold_roll_mean_7d_off7d",
+      "flagged": false,
+      "kind": "numeric",
+      "ks": {
+        "n_recent": 11200,
+        "n_reference": 16800,
+        "p_value": 1.1690218818595288e-30,
+        "statistic": 0.07190476190476192,
+        "status": "ok"
+      },
+      "ks_p_adjusted": 1.5197284464173874e-29,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "(-inf, 9.42857]",
+          "(9.42857, 13.7143]",
+          "(13.7143, 17.5714]",
+          "(17.5714, 21.4286]",
+          "(21.4286, 26.7143]",
+          "(26.7143, 34.3429]",
+          "(34.3429, 41.8571]",
+          "(41.8571, 51.1429]",
+          "(51.1429, 74.2857]",
+          "(74.2857, inf]"
+        ],
+        "method": "quantile_bins",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.033417830582504075,
+        "recent_fractions": [
+          0.12776785714285716,
+          0.10901785714285714,
+          0.10714285714285714,
+          0.08857142857142856,
+          0.10428571428571429,
+          0.1319642857142857,
+          0.09482142857142857,
+          0.07919642857142857,
+          0.08169642857142857,
+          0.07553571428571429
+        ],
+        "reference_fractions": [
+          0.10196428571428572,
+          0.10071428571428571,
+          0.10047619047619048,
+          0.10101190476190476,
+          0.09625,
+          0.09958333333333333,
+          0.1019047619047619,
+          0.09827380952380953,
+          0.09988095238095238,
+          0.09994047619047619
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "mean": 32.272895408163265,
+        "median": 24.857142857142858,
+        "missing_rate": 0.0,
+        "std": 27.58132180002784
+      },
+      "reference_stats": {
+        "mean": 36.48319727891157,
+        "median": 26.714285714285715,
+        "missing_rate": 0.0,
+        "std": 32.39105136036858
+      },
+      "seasonal": false
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "units_sold_roll_std_7d_off7d",
+      "flagged": false,
+      "kind": "numeric",
+      "ks": {
+        "n_recent": 11200,
+        "n_reference": 16800,
+        "p_value": 4.9133947070724736e-17,
+        "statistic": 0.05330357142857145,
+        "status": "ok"
+      },
+      "ks_p_adjusted": 4.422055236365226e-16,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "(-inf, 3.30224]",
+          "(3.30224, 4.60848]",
+          "(4.60848, 5.79409]",
+          "(5.79409, 6.9966]",
+          "(6.9966, 8.42615]",
+          "(8.42615, 10.3831]",
+          "(10.3831, 12.9197]",
+          "(12.9197, 16.9003]",
+          "(16.9003, 24.8291]",
+          "(24.8291, inf]"
+        ],
+        "method": "quantile_bins",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.018710320203429692,
+        "recent_fractions": [
+          0.10883928571428571,
+          0.11651785714285715,
+          0.11642857142857142,
+          0.09714285714285714,
+          0.10223214285714285,
+          0.10839285714285714,
+          0.10178571428571428,
+          0.08017857142857143,
+          0.09366071428571429,
+          0.07482142857142857
+        ],
+        "reference_fractions": [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "mean": 10.844286807220291,
+        "median": 7.852812659592892,
+        "missing_rate": 0.0,
+        "std": 9.746130462080847
+      },
+      "reference_stats": {
+        "mean": 12.305456932491866,
+        "median": 8.426149773176427,
+        "missing_rate": 0.0,
+        "std": 12.192623194174256
+      },
+      "seasonal": false
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "units_sold_roll_mean_28d_off7d",
+      "flagged": false,
+      "kind": "numeric",
+      "ks": {
+        "n_recent": 11200,
+        "n_reference": 16800,
+        "p_value": 1.913756749942621e-10,
+        "statistic": 0.04139880952380948,
+        "status": "ok"
+      },
+      "ks_p_adjusted": 1.5310053999540967e-09,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "(-inf, 9.64286]",
+          "(9.64286, 13.9643]",
+          "(13.9643, 17.8929]",
+          "(17.8929, 22]",
+          "(22, 28.0893]",
+          "(28.0893, 34.6071]",
+          "(34.6071, 42.0107]",
+          "(42.0107, 50.9357]",
+          "(50.9357, 73]",
+          "(73, inf]"
+        ],
+        "method": "quantile_bins",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.02054281651754058,
+        "recent_fractions": [
+          0.12008928571428572,
+          0.10258928571428572,
+          0.10696428571428572,
+          0.07892857142857143,
+          0.11830357142857142,
+          0.10258928571428572,
+          0.10580357142857143,
+          0.07732142857142857,
+          0.10116071428571428,
+          0.08625
+        ],
+        "reference_fractions": [
+          0.10035714285714285,
+          0.09994047619047619,
+          0.10029761904761905,
+          0.1,
+          0.0994047619047619,
+          0.10011904761904762,
+          0.09988095238095238,
+          0.1,
+          0.10017857142857142,
+          0.09982142857142857
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "mean": 34.15660395408164,
+        "median": 26.607142857142858,
+        "missing_rate": 0.0,
+        "std": 28.113828785103024
+      },
+      "reference_stats": {
+        "mean": 36.36353316326531,
+        "median": 28.089285714285715,
+        "missing_rate": 0.0,
+        "std": 30.61112460388349
+      },
+      "seasonal": false
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "units_sold_roll_std_28d_off7d",
+      "flagged": false,
+      "kind": "numeric",
+      "ks": {
+        "n_recent": 11200,
+        "n_reference": 16800,
+        "p_value": 1.2014532612417718e-08,
+        "statistic": 0.03749999999999998,
+        "status": "ok"
+      },
+      "ks_p_adjusted": 6.00726630620886e-08,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "(-inf, 4.24426]",
+          "(4.24426, 5.39076]",
+          "(5.39076, 6.70258]",
+          "(6.70258, 8.38595]",
+          "(8.38595, 10.3507]",
+          "(10.3507, 12.4943]",
+          "(12.4943, 15.2228]",
+          "(15.2228, 20.1162]",
+          "(20.1162, 30.0554]",
+          "(30.0554, inf]"
+        ],
+        "method": "quantile_bins",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.02532349260113638,
+        "recent_fractions": [
+          0.13098214285714285,
+          0.07866071428571429,
+          0.10089285714285715,
+          0.11598214285714285,
+          0.11026785714285714,
+          0.08455357142857142,
+          0.07776785714285714,
+          0.10392857142857143,
+          0.10044642857142858,
+          0.09651785714285714
+        ],
+        "reference_fractions": [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "mean": 13.822226010370247,
+        "median": 9.596591929502514,
+        "missing_rate": 0.0,
+        "std": 12.030831612362936
+      },
+      "reference_stats": {
+        "mean": 14.321925571266709,
+        "median": 10.350663910408944,
+        "missing_rate": 0.0,
+        "std": 12.820134259944728
+      },
+      "seasonal": false
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "units_sold_roll_mean_91d_off7d",
+      "flagged": false,
+      "kind": "numeric",
+      "ks": {
+        "n_recent": 11200,
+        "n_reference": 16800,
+        "p_value": 0.008422097566843931,
+        "statistic": 0.020148809523809597,
+        "status": "ok"
+      },
+      "ks_p_adjusted": 0.025266292700531795,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "(-inf, 9.89011]",
+          "(9.89011, 14.2418]",
+          "(14.2418, 18.2308]",
+          "(18.2308, 23.1099]",
+          "(23.1099, 28.2967]",
+          "(28.2967, 36.0044]",
+          "(36.0044, 42.2747]",
+          "(42.2747, 50.8681]",
+          "(50.8681, 69.4637]",
+          "(69.4637, inf]"
+        ],
+        "method": "quantile_bins",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.014033124496399787,
+        "recent_fractions": [
+          0.11321428571428571,
+          0.09875,
+          0.09526785714285714,
+          0.10607142857142857,
+          0.09821428571428571,
+          0.09714285714285714,
+          0.09571428571428571,
+          0.07669642857142857,
+          0.12366071428571429,
+          0.09526785714285714
+        ],
+        "reference_fractions": [
+          0.1000595238095238,
+          0.1,
+          0.10017857142857142,
+          0.09982142857142857,
+          0.10011904761904762,
+          0.09982142857142857,
+          0.1000595238095238,
+          0.1,
+          0.09994047619047619,
+          0.1
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "mean": 36.14574960753532,
+        "median": 27.70879120879121,
+        "missing_rate": 0.0,
+        "std": 29.519593247733162
+      },
+      "reference_stats": {
+        "mean": 36.53336080586081,
+        "median": 28.296703296703296,
+        "missing_rate": 0.0,
+        "std": 30.366299668541934
+      },
+      "seasonal": false
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "units_sold_roll_std_91d_off7d",
+      "flagged": false,
+      "kind": "numeric",
+      "ks": {
+        "n_recent": 11200,
+        "n_reference": 16800,
+        "p_value": 1.6213776704827846e-09,
+        "statistic": 0.039434523809523836,
+        "status": "ok"
+      },
+      "ks_p_adjusted": 9.728266022896708e-09,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "(-inf, 4.57256]",
+          "(4.57256, 5.95321]",
+          "(5.95321, 7.74295]",
+          "(7.74295, 9.54913]",
+          "(9.54913, 12.1683]",
+          "(12.1683, 15.3108]",
+          "(15.3108, 17.9496]",
+          "(17.9496, 23.4537]",
+          "(23.4537, 31.824]",
+          "(31.824, inf]"
+        ],
+        "method": "quantile_bins",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.03772432006470593,
+        "recent_fractions": [
+          0.13133928571428571,
+          0.07794642857142857,
+          0.09285714285714286,
+          0.10357142857142858,
+          0.09053571428571429,
+          0.10946428571428571,
+          0.075,
+          0.08116071428571428,
+          0.10410714285714286,
+          0.13401785714285713
+        ],
+        "reference_fractions": [
+          0.1,
+          0.1,
+          0.1,
+          0.1000595238095238,
+          0.09994047619047619,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "mean": 16.163866917918394,
+        "median": 12.307660635532422,
+        "missing_rate": 0.0,
+        "std": 12.756810693585898
+      },
+      "reference_stats": {
+        "mean": 16.161215748546397,
+        "median": 12.168269676422556,
+        "missing_rate": 0.0,
+        "std": 13.52923711616714
+      },
+      "seasonal": false
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "price_roll_mean_28d_off7d",
+      "flagged": false,
+      "kind": "numeric",
+      "ks": {
+        "n_recent": 11200,
+        "n_reference": 16800,
+        "p_value": 8.273128736404538e-21,
+        "statistic": 0.059047619047619015,
+        "status": "ok"
+      },
+      "ks_p_adjusted": 8.273128736404539e-20,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "(-inf, 2.87925]",
+          "(2.87925, 3.69771]",
+          "(3.69771, 4.90943]",
+          "(4.90943, 5.93]",
+          "(5.93, 6.89125]",
+          "(6.89125, 8.31]",
+          "(8.31, 9.1]",
+          "(9.1, 10.1107]",
+          "(10.1107, 11.0991]",
+          "(11.0991, inf]"
+        ],
+        "method": "quantile_bins",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.05867905292450465,
+        "recent_fractions": [
+          0.10946428571428571,
+          0.08607142857142858,
+          0.09330357142857143,
+          0.13035714285714287,
+          0.08080357142857143,
+          0.073125,
+          0.11991071428571429,
+          0.11285714285714285,
+          0.06285714285714286,
+          0.13125
+        ],
+        "reference_fractions": [
+          0.1,
+          0.1,
+          0.1,
+          0.10130952380952381,
+          0.09869047619047619,
+          0.10488095238095238,
+          0.09565476190476191,
+          0.09946428571428571,
+          0.1,
+          0.1
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "mean": 7.061617187499999,
+        "median": 6.908035714285715,
+        "missing_rate": 0.0,
+        "std": 3.189117286583616
+      },
+      "reference_stats": {
+        "mean": 6.962337096088436,
+        "median": 6.891249999999999,
+        "missing_rate": 0.0,
+        "std": 3.1196551980852987
+      },
+      "seasonal": false
+    },
+    {
+      "counts_toward_indicator": true,
+      "feature": "promo_roll_mean_28d_off7d",
+      "flagged": true,
+      "kind": "numeric",
+      "ks": null,
+      "ks_p_adjusted": null,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "0.0",
+          "0.03571428571428571",
+          "0.07142857142857142",
+          "0.10714285714285714",
+          "0.14285714285714285",
+          "0.17857142857142858",
+          "0.21428571428571427",
+          "0.25",
+          "0.2857142857142857",
+          "0.32142857142857145",
+          "0.35714285714285715",
+          "0.39285714285714285",
+          "0.42857142857142855",
+          "0.4642857142857143",
+          "0.5",
+          "0.5357142857142857",
+          "0.5714285714285714",
+          "0.6071428571428571",
+          "0.6428571428571429",
+          "0.6785714285714286",
+          "0.7142857142857143",
+          "0.75"
+        ],
+        "method": "discrete_levels",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.7432404812341195,
+        "recent_fractions": [
+          0.45892857142857146,
+          0.022767857142857145,
+          0.022767857142857145,
+          0.022053571428571433,
+          0.022053571428571433,
+          0.023035714285714288,
+          0.023035714285714288,
+          0.25803571428571437,
+          0.010089285714285716,
+          0.010089285714285716,
+          0.009285714285714288,
+          0.009285714285714288,
+          0.010267857142857145,
+          0.010267857142857145,
+          0.04857142857142858,
+          0.0035714285714285718,
+          0.0035714285714285718,
+          0.004375000000000001,
+          0.004375000000000001,
+          0.00392857142857143,
+          0.00392857142857143,
+          0.01571428571428572
+        ],
+        "reference_fractions": [
+          0.6733147804576377,
+          0.019623233908948195,
+          0.019623233908948195,
+          0.019206983492697782,
+          0.019206983492697782,
+          0.01908805480234052,
+          0.01908805480234052,
+          0.20640074211502785,
+          0.001189286903572618,
+          0.001189286903572618,
+          0.0005351791066076781,
+          0.0005351791066076781,
+          9.990009990009991e-05,
+          9.990009990009991e-05,
+          9.990009990009991e-05,
+          9.990009990009991e-05,
+          9.990009990009991e-05,
+          9.990009990009991e-05,
+          9.990009990009991e-05,
+          9.990009990009991e-05,
+          9.990009990009991e-05,
+          9.990009990009991e-05
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.10857142857142857,
+        "unseen_levels": [
+          "0.42857142857142855",
+          "0.4642857142857143",
+          "0.5",
+          "0.5357142857142857",
+          "0.5714285714285714",
+          "0.6071428571428571",
+          "0.6428571428571429",
+          "0.6785714285714286",
+          "0.7142857142857143",
+          "0.75"
+        ]
+      },
+      "psi_band": "major",
+      "recent_stats": {
+        "mean": 0.15473533163265304,
+        "median": 0.07142857142857142,
+        "missing_rate": 0.0,
+        "std": 0.18389718202245928
+      },
+      "reference_stats": {
+        "mean": 0.06719387755102041,
+        "median": 0.0,
+        "missing_rate": 0.0,
+        "std": 0.10485598899070057
+      },
+      "seasonal": false
+    },
+    {
+      "counts_toward_indicator": true,
+      "feature": "log_price",
+      "flagged": true,
+      "kind": "numeric",
+      "ks": {
+        "n_recent": 11200,
+        "n_reference": 16800,
+        "p_value": 1.54561752347401e-85,
+        "statistic": 0.1205357142857143,
+        "status": "ok"
+      },
+      "ks_p_adjusted": 2.472988037558416e-84,
+      "ks_significant": true,
+      "psi": {
+        "bins": [
+          "(-inf, 0.789305]",
+          "(0.789305, 1.26582]",
+          "(1.26582, 1.56025]",
+          "(1.56025, 1.78339]",
+          "(1.78339, 1.83896]",
+          "(1.83896, 2.11866]",
+          "(2.11866, 2.1883]",
+          "(2.1883, 2.31944]",
+          "(2.31944, 2.42126]",
+          "(2.42126, inf]"
+        ],
+        "method": "quantile_bins",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.1923099650001477,
+        "recent_fractions": [
+          0.07,
+          0.09625,
+          0.10258928571428572,
+          0.096875,
+          0.033482142857142856,
+          0.14,
+          0.08428571428571428,
+          0.16553571428571429,
+          0.05732142857142857,
+          0.1536607142857143
+        ],
+        "reference_fractions": [
+          0.10000000000000002,
+          0.10000000000000002,
+          0.10267857142857144,
+          0.09940476190476191,
+          0.10440476190476192,
+          0.09505952380952383,
+          0.0999404761904762,
+          0.10113095238095239,
+          0.09976190476190477,
+          0.09761904761904763
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "moderate",
+      "recent_stats": {
+        "mean": 1.8382381551248324,
+        "median": 1.8976198599275322,
+        "missing_rate": 0.0,
+        "std": 0.5842755398461896
+      },
+      "reference_stats": {
+        "mean": 1.7995683605597297,
+        "median": 1.8389610707123492,
+        "missing_rate": 0.0,
+        "std": 0.5750301192107854
+      },
+      "seasonal": false
+    },
+    {
+      "counts_toward_indicator": true,
+      "feature": "price_vs_reference",
+      "flagged": true,
+      "kind": "numeric",
+      "ks": {
+        "n_recent": 11200,
+        "n_reference": 16800,
+        "p_value": 0.0,
+        "statistic": 0.3432440476190476,
+        "status": "ok"
+      },
+      "ks_p_adjusted": 0.0,
+      "ks_significant": true,
+      "psi": {
+        "bins": [
+          "(-inf, 0.978432]",
+          "(0.978432, 1]",
+          "(1, 1.01071]",
+          "(1.01071, 1.02752]",
+          "(1.02752, 1.05672]",
+          "(1.05672, inf]"
+        ],
+        "method": "quantile_bins",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.7447326480232772,
+        "recent_fractions": [
+          0.12955357142857143,
+          0.18901785714285715,
+          0.046607142857142854,
+          0.098125,
+          0.19348214285714285,
+          0.3432142857142857
+        ],
+        "reference_fractions": [
+          0.10011904761904762,
+          0.5423809523809524,
+          0.05755952380952381,
+          0.10035714285714285,
+          0.09958333333333333,
+          0.1
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "major",
+      "recent_stats": {
+        "mean": 1.0255995550292913,
+        "median": 1.0356791088722888,
+        "missing_rate": 0.0,
+        "std": 0.09060464261898231
+      },
+      "reference_stats": {
+        "mean": 0.9980412421549965,
+        "median": 1.0,
+        "missing_rate": 0.0,
+        "std": 0.06595774295959275
+      },
+      "seasonal": false
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "discount_depth",
+      "flagged": false,
+      "kind": "numeric",
+      "ks": {
+        "n_recent": 11200,
+        "n_reference": 16800,
+        "p_value": 5.4905845164705164e-24,
+        "statistic": 0.06348214285714282,
+        "status": "ok"
+      },
+      "ks_p_adjusted": 6.588701419764619e-23,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "(-inf, 0]",
+          "(0, inf]"
+        ],
+        "method": "quantile_bins",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.04238156248320238,
+        "recent_fractions": [
+          0.8586607142857143,
+          0.14133928571428572
+        ],
+        "reference_fractions": [
+          0.9221428571428572,
+          0.07785714285714286
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "mean": 0.02768973571398337,
+        "median": 0.0,
+        "missing_rate": 0.0,
+        "std": 0.07395787466546781
+      },
+      "reference_stats": {
+        "mean": 0.015524505653213864,
+        "median": 0.0,
+        "missing_rate": 0.0,
+        "std": 0.0578282468706333
+      },
+      "seasonal": false
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "store_id_code",
+      "flagged": false,
+      "kind": "categorical",
+      "ks": null,
+      "ks_p_adjusted": null,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "method": "categorical",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.0,
+        "recent_fractions": [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        "reference_fractions": [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "missing_rate": 0.0
+      },
+      "reference_stats": {
+        "missing_rate": 0.0
+      },
+      "seasonal": false
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "product_id_code",
+      "flagged": false,
+      "kind": "categorical",
+      "ks": null,
+      "ks_p_adjusted": null,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "0",
+          "1",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "method": "categorical",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.0,
+        "recent_fractions": [
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999
+        ],
+        "reference_fractions": [
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "missing_rate": 0.0
+      },
+      "reference_stats": {
+        "missing_rate": 0.0
+      },
+      "seasonal": false
+    },
+    {
+      "counts_toward_indicator": false,
+      "feature": "category_code",
+      "flagged": false,
+      "kind": "categorical",
+      "ks": null,
+      "ks_p_adjusted": null,
+      "ks_significant": false,
+      "psi": {
+        "bins": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "method": "categorical",
+        "missing_rate_recent": 0.0,
+        "missing_rate_reference": 0.0,
+        "psi": 0.0,
+        "recent_fractions": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "reference_fractions": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "status": "ok",
+        "unseen_fraction_recent": 0.0,
+        "unseen_levels": []
+      },
+      "psi_band": "stable",
+      "recent_stats": {
+        "missing_rate": 0.0
+      },
+      "reference_stats": {
+        "missing_rate": 0.0
+      },
+      "seasonal": false
+    }
+  ],
+  "identity": {
+    "baseline_config_hash": "56e341595d11782b2ba79abf1f1c011de82351053f50ffc1a1773c4cab4a2bde",
+    "baseline_run_id": "retail_baseline-baseline-v1",
+    "data_fingerprint": "e642fffc646ba3444da387bdca6ffaead5c06ccf6b632ada52786d4f830b9c42",
+    "diagnostic_config_hash": "b2dcd9eb8d27b752876c11f86cbffccb39a7706bebfc49a42626f737a9e424e6",
+    "diagnostic_id": "retail_baseline_drift",
+    "diagnostic_run_id": "retail_baseline_drift-drift-v1",
+    "diagnostic_version": "drift-v1",
+    "feature_fingerprint": "99f9e489b705660177a7e79948a13d890ec0ef58335da0a2b80befc93b49a6d6",
+    "models": [
+      "random_forest@baseline-v1",
+      "hist_gradient_boosting@baseline-v1",
+      "ridge@baseline-v1"
+    ],
+    "partition_fingerprint": "ef28f9afb00565d7eb914ab1c37ea5b26148e9d4d4a28e93b1b19143404a8dd4",
+    "recent_partition": "recent_diagnostic",
+    "recent_window": {
+      "end": "2025-10-29",
+      "name": "recent_diagnostic",
+      "start": "2025-09-04"
+    },
+    "reference_partition": "baseline_eval",
+    "reference_window": {
+      "end": "2025-08-27",
+      "name": "baseline_eval",
+      "start": "2025-06-05"
+    }
+  }
+}
