@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "diagnostic_id": "retail_baseline_drift",
+  "diagnostic_version": "drift-v1",
+  "description": "Read-only drift diagnostics of the baseline-v1 models: baseline_eval (reference) versus recent_diagnostic (recent).",
+  "baseline_config": "domains/forecasting/configs/retail/baseline.json",
+  "baseline_version": "baseline-v1",
+  "reference_partition": "baseline_eval",
+  "recent_partition": "recent_diagnostic",
+  "thresholds": {
+    "mae_relative_increase": 0.1,
+    "rmse_relative_increase": 0.1,
+    "abs_normalized_bias_increase": 0.05,
+    "residual_ks_alpha": 0.01,
+    "residual_ks_min_statistic": 0.05,
+    "feature_ks_alpha": 0.01,
+    "feature_ks_min_statistic": 0.1,
+    "psi_moderate": 0.1,
+    "psi_major": 0.25,
+    "min_samples": 100,
+    "relative_change_min_denominator": 1e-9
+  },
+  "psi": {
+    "n_bins": 10,
+    "epsilon": 0.0001,
+    "discrete_max_levels": 12
+  },
+  "segmentation": {
+    "segment_columns": ["category", "promo"],
+    "time_period_days": 7,
+    "min_segment_size": 100,
+    "error_quantiles": [0.5, 0.9, 0.95, 0.99]
+  },
+  "seasonal_features": [
+    "cal_day_of_week",
+    "cal_day_of_month",
+    "cal_month",
+    "cal_week_of_year",
+    "cal_is_weekend",
+    "cal_day_of_year_sin",
+    "cal_day_of_year_cos",
+    "is_holiday",
+    "is_major_shopping_day",
+    "is_reduced_trading_day",
+    "is_christmas_season",
+    "days_to_next_holiday",
+    "days_since_last_holiday"
+  ],
+  "multiple_testing": "holm",
+  "float_tolerance": 1e-9
+}

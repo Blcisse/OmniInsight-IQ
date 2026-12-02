@@ -26,15 +26,8 @@ LABELS = ["random_forest", "hist_gradient_boosting", "ridge"]
 
 
 @pytest.fixture(scope="module")
-def e2e(tmp_path_factory, scenario):
-    root = tmp_path_factory.mktemp("cd3")
-    data_dir, models_dir, results_dir = root / "data", root / "models", root / "results"
-    cli.run_generate(scenario, data_dir)
-    train = cli.run_train(scenario, models_dir=models_dir, results_dir=results_dir, data_dir=data_dir)
-    evaluate = cli.run_evaluate(scenario, models_dir=models_dir, results_dir=results_dir, data_dir=data_dir)
-    out = results_dir / "retail_baseline" / "baseline-v1"
-    return {"root": root, "data_dir": data_dir, "models_dir": models_dir, "out": out,
-            "train": train, "evaluate": evaluate}
+def e2e(baseline_run):
+    return baseline_run
 
 
 def _json(path):

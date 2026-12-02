@@ -242,3 +242,84 @@ def capture_environment() -> dict[str, Any]:
         "library_versions": library_versions(),
         "git_commit": git_commit(),
     }
+
+
+# --------------------------------------------------------------------------- #
+# Drift diagnostics configuration
+# --------------------------------------------------------------------------- #
+class DriftThresholds(_Config):
+    """Explicit, a-priori diagnostic thresholds (heuristics, not tuned on any recent period)."""
+
+    mae_relative_increase: float = Field(default=0.10, gt=0)
+    rmse_relative_increase: float = Field(default=0.10, gt=0)
+    abs_normalized_bias_increase: float = Field(default=0.05, gt=0)
+    residual_ks_alpha: float = Field(default=0.01, gt=0, lt=1)
+    residual_ks_min_statistic: float = Field(default=0.05, ge=0, le=1)
+    feature_ks_alpha: float = Field(default=0.01, gt=0, lt=1)
+    feature_ks_min_statistic: float = Field(default=0.10, ge=0, le=1)
+    psi_moderate: float = Field(default=0.10, gt=0)
+    psi_major: float = Field(default=0.25, gt=0)
+    min_samples: int = Field(default=100, ge=2)
+    relative_change_min_denominator: float = Field(default=1e-9, gt=0)
+
+    @model_validator(mode="after")
+    def _psi_order(self) -> "DriftThresholds":
+        if self.psi_major <= self.psi_moderate:
+            raise ValueError("psi_major must exceed psi_moderate")
+        return self
+
+
+class PSIConfig(_Config):
+    n_bins: int = Field(default=10, ge=2, le=100)
+    epsilon: float = Field(default=1e-4, gt=0, lt=0.01)
+    discrete_max_levels: int = Field(default=12, ge=1)
+
+
+class SegmentationConfig(_Config):
+    segment_columns: tuple[str, ...] = ()
+    time_period_days: int = Field(default=7, ge=1)
+    min_segment_size: int = Field(default=100, ge=1)
+    error_quantiles: tuple[float, ...] = (0.5, 0.9, 0.95, 0.99)
+
+    @field_validator("error_quantiles")
+    @classmethod
+    def _q(cls, v: tuple[float, ...]) -> tuple[float, ...]:
+        if not v or any(not 0 < q < 1 for q in v):
+            raise ValueError("error quantiles must lie strictly between 0 and 1")
+        return tuple(sorted(set(v)))
+
+
+class DriftConfig(_Config):
+    """Read-only drift diagnostic run against a pinned baseline."""
+
+    schema_version: Literal["1.0"] = "1.0"
+    diagnostic_id: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
+    diagnostic_version: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+    description: str = ""
+    baseline_config: str
+    baseline_version: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+    reference_partition: Literal["train", "baseline_eval", "recent_diagnostic"] = "baseline_eval"
+    recent_partition: Literal["train", "baseline_eval", "recent_diagnostic"] = "recent_diagnostic"
+    thresholds: DriftThresholds = Field(default_factory=DriftThresholds)
+    psi: PSIConfig = Field(default_factory=PSIConfig)
+    segmentation: SegmentationConfig = Field(default_factory=SegmentationConfig)
+    seasonal_features: tuple[str, ...] = ()
+    multiple_testing: Literal["holm", "none"] = "holm"
+    float_tolerance: float = Field(default=1e-9, gt=0)
+
+    @model_validator(mode="after")
+    def _partitions(self) -> "DriftConfig":
+        order = ["train", "baseline_eval", "recent_diagnostic"]
+        if order.index(self.reference_partition) >= order.index(self.recent_partition):
+            raise ValueError("reference_partition must precede recent_partition")
+        return self
+
+
+def load_drift_config(path: str | Path) -> DriftConfig:
+    path = Path(path)
+    if not path.is_file():
+        raise ConfigError(f"drift configuration not found: {path}")
+    try:
+        return DriftConfig.model_validate(json.loads(path.read_text(encoding="utf-8")))
+    except (json.JSONDecodeError, ValidationError) as exc:
+        raise ConfigError(f"{path}: {exc}") from exc

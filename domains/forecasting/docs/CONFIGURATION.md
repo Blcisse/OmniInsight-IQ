@@ -171,6 +171,47 @@ forecast = forecast_pinned(
 )
 ```
 
+## Drift diagnostics (`configs/<industry>/drift.json`)
+
+The drift configuration is separate from the baseline configuration, so the baseline's
+configuration hash (and therefore its artifact provenance) never changes.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `diagnostic_id`, `diagnostic_version` | — | Diagnostic run id `<id>-<version>` |
+| `baseline_config`, `baseline_version` | — | The pinned baseline to diagnose |
+| `reference_partition` / `recent_partition` | `baseline_eval` / `recent_diagnostic` | `recent_holdout` is not allowed |
+| `thresholds.mae_relative_increase`, `rmse_relative_increase` | `0.10` | Performance deterioration (10 % worse) |
+| `thresholds.abs_normalized_bias_increase` | `0.05` | Bias drift: |bias| / mean actual grows by 5 points |
+| `thresholds.residual_ks_alpha` / `residual_ks_min_statistic` | `0.01` / `0.05` | Residual drift: Holm-adjusted p and effect-size floor |
+| `thresholds.feature_ks_alpha` / `feature_ks_min_statistic` | `0.01` / `0.10` | Feature KS drift (continuous inputs only) |
+| `thresholds.psi_moderate` / `psi_major` | `0.10` / `0.25` | Conventional PSI heuristics |
+| `thresholds.min_samples` | `100` | Below this a model is classified inconclusive |
+| `psi.n_bins` / `epsilon` / `discrete_max_levels` | `10` / `1e-4` / `12` | Reference-quantile bins; fraction floor; inputs with ≤ 12 reference levels are binned by level |
+| `segmentation.segment_columns` | `[]` | Extra segment dimensions (entity keys are always included) |
+| `segmentation.time_period_days` / `min_segment_size` | `7` / `100` | Period breakdown; smaller segments are skipped |
+| `seasonal_features` | `[]` | Calendar-position inputs excluded from the feature indicator |
+| `multiple_testing` | `"holm"` | `holm` or `none` |
+
+The thresholds are a-priori defaults; they were not tuned on the recent period.
+
+Run (read-only; re-running verifies the stored record and writes nothing):
+
+```bash
+PYTHONPATH=backend python -m src.app.services.forecasting_retail.run --config domains/forecasting/configs/retail/drift.json --stage drift
+```
+
+The stage requires the baseline artifacts and `baseline_record.json` (it never retrains) and
+fails with exit code 2 if they are missing or inconsistent. `--output-dir` redirects the
+diagnostic outputs (for a reproducibility repeat).
+
+| Path (`results/<experiment_id>/diagnostics/<diagnostic_run_id>/`) | Contents |
+|---|---|
+| `diagnostic_summary.json` | Identity, thresholds, rules, per-model indicators and classification, integrity (hashes before/after), limitations |
+| `drift_metrics.json` | Reference/recent metrics and changes, residual statistics and KS, tail shares, segment breakdowns |
+| `feature_drift.json` | Per-input PSI (bins, fractions), KS, descriptive statistics, flags |
+| `diagnostic_summary.md` | Concise human-readable summary |
+
 Run the isolated test suite:
 
 ```bash

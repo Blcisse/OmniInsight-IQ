@@ -28,6 +28,7 @@ Dependencies point one way only. The domain layer works with *entities*, a *time
 | `models/sklearn_adapters.py` | `random_forest`, `hist_gradient_boosting`, `ridge` adapters with strict hyperparameter validation and model-specific preprocessing |
 | `training.py` | Training pipeline: one shared training matrix from `train` (warm-up rows excluded), fit every model, persist immutable versions, in-sample metrics |
 | `evaluation.py` | MAE/RMSE/bias/normalized bias, keyed prediction tables, deterministic model comparison, baseline evaluation from pinned artifacts |
+| `drift.py` | Read-only drift diagnostics: reference vs. recent performance, residual KS, feature PSI/KS, segment breakdowns, indicator classification, integrity verification |
 | `records.py` | Run identity (deterministic) vs. execution metadata, immutable record writing and verification |
 | `inference.py` | `load_trained_model` / `forecast_pinned` (explicit version), `predict` (never refits), post-processing |
 | `data/validation.py` | Schema/type/timestamp/entity/duplicate checks, quality report, dataset fingerprint |
@@ -79,7 +80,28 @@ config → verified dataset (fingerprint vs. regeneration) → validate → part
 `recent_diagnostic` and `recent_holdout` are not used. Artifact files are hashed before and
 after evaluation to prove that loading and predicting do not modify them.
 
-## 6. Reproducibility
+## 6. Drift diagnostics (read-only)
+
+```
+drift config → baseline config (pinned version) → verified dataset → partitions
+      → hash artifacts + protected baseline records → load pinned models (provenance check)
+      → predict reference (baseline_eval) and recent (recent_diagnostic) — no fitting
+      → reference metrics must equal the preserved baseline record
+      → performance changes, residual KS (+ daily-mean KS), feature PSI/KS, segments
+      → indicators → classification → re-hash (must be unchanged) → separate diagnostic records
+```
+
+- `recent_holdout` cannot be configured as either period and is never read.
+- Indicators are kept distinct: **performance** (MAE/RMSE relative increase, |normalized
+  bias| increase), **residual** (Holm-adjusted KS with an effect-size floor) and **feature**
+  (non-seasonal input with major PSI or significant KS). Classification precedence:
+  inconclusive (too few samples) → performance deterioration → drift indicators → no material drift.
+- Inputs listed as `seasonal_features` encode calendar position; they are reported but do not
+  count toward the feature indicator, because non-overlapping periods differ by construction.
+- Results go to `results/<experiment_id>/diagnostics/<diagnostic_id>-<version>/`, never into the
+  baseline directory.
+
+## 7. Reproducibility
 
 - Configurations are hashed after validation (`config_hash`), so key order and implicit
   defaults do not change the hash.
@@ -89,7 +111,7 @@ after evaluation to prove that loading and predicting do not modify them.
   git commit, partition spec, artifact references and evaluations.
 - Model artifacts are immutable: a version is written once and loaded by explicit reference.
 
-## 7. Retail implementation
+## 8. Retail implementation
 
 | Module | Responsibility |
 |---|---|
@@ -99,4 +121,4 @@ after evaluation to prove that loading and predicting do not modify them.
 | `dataset.py` | CSV adapter for generated or user-supplied data, generated-data persistence |
 | `features.py` | Retail calendar, price and promotion features; retail feature pipeline |
 | `scenarios.py` | Retail experiment scenario built from an `ExperimentConfig`; verified dataset loading |
-| `run.py` | Command-line entry point (`generate`, `prepare`, `train`, `evaluate`) |
+| `run.py` | Command-line entry point (`generate`, `prepare`, `train`, `evaluate`, `drift`) |

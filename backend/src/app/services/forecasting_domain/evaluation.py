@@ -276,6 +276,25 @@ def comparison_frame(comparison: ModelComparison) -> pd.DataFrame:
     return pd.DataFrame([r.model_dump(mode="json") for r in comparison.rows])
 
 
+def load_pinned_models(prepared: Any, config: Any, *, models_dir: Any, identity: Mapping[str, Any]) -> tuple[TrainedModel, ...]:
+    """Load every configured model by explicit version and verify it belongs to this run.
+
+    Provenance (config hash, data/partition/feature fingerprints), spec and feature order
+    must all match; otherwise ``ArtifactProvenanceError`` is raised. Nothing is refitted.
+    """
+    from .inference import load_trained_model
+
+    trained = tuple(load_trained_model(models_dir, m.artifact_ref()) for m in config.models)
+    for tm, spec in zip(trained, config.models):
+        mismatch = [k for k in PROVENANCE_KEYS if tm.provenance.get(k) != identity[k]]
+        if mismatch or tm.spec != spec or list(tm.feature_names) != prepared.model_feature_names:
+            raise ArtifactProvenanceError(
+                f"{spec.instance_label}@{spec.artifact_version} does not match this run "
+                f"(mismatch: {mismatch or 'spec/features'})"
+            )
+    return trained
+
+
 def run_baseline_evaluation(prepared: Any, config: Any, *, models_dir: Any, config_hash: str) -> BaselineEvaluation:
     """Evaluate pinned artifact versions on ``baseline_eval`` (and in-sample on train).
 
@@ -284,7 +303,6 @@ def run_baseline_evaluation(prepared: Any, config: Any, *, models_dir: Any, conf
     """
     from datetime import datetime, timezone
 
-    from .inference import load_trained_model
     from .records import build_identity, build_run_record, execution_metadata
     from .training import training_matrix
 
@@ -292,13 +310,7 @@ def run_baseline_evaluation(prepared: Any, config: Any, *, models_dir: Any, conf
     identity = build_identity(config, prepared, config_hash)
     refs = tuple(m.artifact_ref() for m in config.models)
     digests_before = {f"{r.name}@{r.version}": core_bridge.artifact_digest(models_dir, r) for r in refs}
-    trained = tuple(load_trained_model(models_dir, r) for r in refs)
-    for tm, spec in zip(trained, config.models):
-        drift = [k for k in PROVENANCE_KEYS if tm.provenance.get(k) != identity[k]]
-        if drift or tm.spec != spec or list(tm.feature_names) != prepared.model_feature_names:
-            raise ArtifactProvenanceError(
-                f"{spec.instance_label}@{spec.artifact_version} does not match this run (mismatch: {drift or 'spec/features'})"
-            )
+    trained = load_pinned_models(prepared, config, models_dir=models_dir, identity=identity)
 
     ev = config.evaluation
     artifacts = {r.name: r for r in refs}
