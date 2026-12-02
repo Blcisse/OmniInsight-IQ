@@ -1,0 +1,219 @@
+"""Experiment configuration: loading, validation, hashing and environment capture."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import platform
+import subprocess
+from importlib import metadata
+from pathlib import Path
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
+
+from .contracts import MIN_GAP_FLOOR_DAYS, ForecastTask, ModelSpec
+
+CalendarPart = Literal[
+    "day_of_week",
+    "day_of_month",
+    "day_of_year",
+    "week_of_year",
+    "month",
+    "quarter",
+    "year",
+    "is_weekend",
+    "is_month_start",
+    "is_month_end",
+    "day_of_week_sin",
+    "day_of_week_cos",
+    "day_of_year_sin",
+    "day_of_year_cos",
+]
+RollingStatistic = Literal["mean", "std", "min", "max"]
+
+TRACKED_LIBRARIES = ("numpy", "pandas", "scikit-learn", "scipy", "joblib", "pydantic")
+
+
+class ConfigError(ValueError):
+    """Raised when an experiment configuration cannot be loaded or validated."""
+
+
+class _Config(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class PartitionLayout(_Config):
+    """Partition sizes in days; windows are laid out backwards from the last timestamp."""
+
+    gap_days: int = Field(default=MIN_GAP_FLOOR_DAYS, ge=MIN_GAP_FLOOR_DAYS)
+    baseline_eval_days: int = Field(default=84, ge=7)
+    recent_diagnostic_days: int = Field(default=56, ge=7)
+    recent_holdout_days: int = Field(default=56, ge=7)
+    min_train_days: int = Field(default=365, ge=28)
+
+
+class FeatureConfig(_Config):
+    target_lags_days: tuple[int, ...] = (7, 14, 21, 28)
+    rolling_windows_days: tuple[int, ...] = (7, 28, 91)
+    rolling_statistics: tuple[RollingStatistic, ...] = ("mean", "std")
+    calendar_features: tuple[CalendarPart, ...] = (
+        "day_of_week",
+        "day_of_month",
+        "month",
+        "week_of_year",
+        "is_weekend",
+        "day_of_year_sin",
+        "day_of_year_cos",
+    )
+
+    @field_validator("target_lags_days", "rolling_windows_days")
+    @classmethod
+    def _positive_sorted(cls, v: tuple[int, ...]) -> tuple[int, ...]:
+        if any(x < 1 for x in v):
+            raise ValueError("lags and windows must be positive")
+        if len(set(v)) != len(v):
+            raise ValueError("lags and windows must be unique")
+        return tuple(sorted(v))
+
+    @field_validator("rolling_statistics", "calendar_features")
+    @classmethod
+    def _unique(cls, v: tuple[str, ...]) -> tuple[str, ...]:
+        if len(set(v)) != len(v):
+            raise ValueError("entries must be unique")
+        return v
+
+
+class ArtifactConfig(_Config):
+    models_dir: str = "domains/forecasting/artifacts/models"
+    results_dir: str = "domains/forecasting/results"
+
+
+class ReproducibilityConfig(_Config):
+    seed: int = Field(default=42, ge=0)
+
+
+class ImplementationConfig(_Config):
+    """Opaque, industry-specific section validated by the named implementation."""
+
+    name: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
+    params: dict[str, Any] = Field(default_factory=dict)
+
+
+class ExperimentConfig(_Config):
+    schema_version: Literal["1.0"] = "1.0"
+    experiment_id: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
+    description: str = ""
+    task: ForecastTask = Field(default_factory=lambda: ForecastTask(horizon_days=7))
+    partitions: PartitionLayout = Field(default_factory=PartitionLayout)
+    features: FeatureConfig = Field(default_factory=FeatureConfig)
+    models: tuple[ModelSpec, ...] = ()
+    artifacts: ArtifactConfig = Field(default_factory=ArtifactConfig)
+    reproducibility: ReproducibilityConfig = Field(default_factory=ReproducibilityConfig)
+    implementation: ImplementationConfig
+
+    @model_validator(mode="after")
+    def _cross_checks(self) -> "ExperimentConfig":
+        if self.partitions.gap_days < self.task.required_gap_days:
+            raise ValueError(
+                f"partitions.gap_days={self.partitions.gap_days} must be >= {self.task.required_gap_days}"
+            )
+        short = [lag for lag in self.features.target_lags_days if lag < self.task.min_lag_days]
+        if short:
+            raise ValueError(f"target lags {short} are shorter than min_lag_days={self.task.min_lag_days}")
+        labels = [m.instance_label for m in self.models]
+        if len(labels) != len(set(labels)):
+            raise ValueError("model labels must be unique")
+        unversioned = [m.instance_label for m in self.models if m.artifact_version is None]
+        if unversioned:
+            raise ValueError(f"models require an explicit artifact_version: {unversioned}")
+        return self
+
+
+# --------------------------------------------------------------------------- #
+# Loading and hashing
+# --------------------------------------------------------------------------- #
+def canonical_json(payload: Any) -> str:
+    """Deterministic JSON encoding (sorted keys, compact, no NaN)."""
+    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
+
+
+def config_hash(config: BaseModel) -> str:
+    """sha256 of the validated configuration (defaults included, key order irrelevant)."""
+    return hashlib.sha256(canonical_json(config.model_dump(mode="json")).encode("utf-8")).hexdigest()
+
+
+def parse_experiment_config(payload: dict[str, Any]) -> ExperimentConfig:
+    try:
+        return ExperimentConfig.model_validate(payload)
+    except ValidationError as exc:
+        raise ConfigError(str(exc)) from exc
+
+
+def load_experiment_config(path: str | Path) -> ExperimentConfig:
+    path = Path(path)
+    if not path.is_file():
+        raise ConfigError(f"configuration file not found: {path}")
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ConfigError(f"{path}: invalid JSON ({exc})") from exc
+    if not isinstance(payload, dict):
+        raise ConfigError(f"{path}: top-level JSON value must be an object")
+    try:
+        return ExperimentConfig.model_validate(payload)
+    except ValidationError as exc:
+        raise ConfigError(f"{path}: {exc}") from exc
+
+
+# --------------------------------------------------------------------------- #
+# Paths and environment
+# --------------------------------------------------------------------------- #
+def repo_root() -> Path:
+    """Repository root (override with OIIQ_REPO_ROOT)."""
+    override = os.environ.get("OIIQ_REPO_ROOT")
+    if override:
+        return Path(override).resolve()
+    for parent in Path(__file__).resolve().parents:
+        if (parent / "backend").is_dir() and (parent / "domains").is_dir():
+            return parent
+    raise RuntimeError("could not locate the repository root; set OIIQ_REPO_ROOT")
+
+
+def domain_home() -> Path:
+    """Root of the Forecasting Domain assets (`domains/forecasting`)."""
+    return repo_root() / "domains" / "forecasting"
+
+
+def resolve_path(path: str | Path) -> Path:
+    """Resolve a config path; relative paths are anchored at the repository root."""
+    p = Path(path)
+    return p if p.is_absolute() else repo_root() / p
+
+
+def library_versions() -> dict[str, str]:
+    out: dict[str, str] = {}
+    for name in TRACKED_LIBRARIES:
+        try:
+            out[name] = metadata.version(name)
+        except metadata.PackageNotFoundError:
+            out[name] = "not-installed"
+    return out
+
+
+def git_commit() -> str | None:
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=repo_root(), capture_output=True, text=True, timeout=5, check=True
+        )
+    except (OSError, subprocess.SubprocessError, RuntimeError):
+        return None
+    return result.stdout.strip() or None
+
+
+def capture_environment() -> dict[str, Any]:
+    return {
+        "python_version": platform.python_version(),
+        "library_versions": library_versions(),
+        "git_commit": git_commit(),
+    }
