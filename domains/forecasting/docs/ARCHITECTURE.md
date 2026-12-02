@@ -147,3 +147,24 @@ report stage → reads those records only → metrics.json, predictions.csv, rep
 | `features.py` | Retail calendar, price and promotion features; retail feature pipeline |
 | `scenarios.py` | Retail experiment scenario built from an `ExperimentConfig`; verified dataset loading |
 | `run.py` | Command-line entry point (`generate`, `prepare`, `train`, `evaluate`, `drift`, `optimize`, `report`) |
+
+## 10. Known limitations
+
+- **Synthetic validation only.** One seeded retail scenario with one controlled shift; results do
+  not establish real-world performance.
+- **Development data precedes the shift.** `baseline_eval` is pre-shift, so optimization
+  candidates aimed at post-shift robustness cannot show their benefit during selection; a
+  separately authorized post-shift development window would be needed.
+- **Statistical tests on panel data.** Row-level KS p-values are optimistic (autocorrelation,
+  entity clustering); PSI bands are heuristics; segment results are exploratory.
+- **Calendar confounding.** Reference and recent periods are different seasons.
+- **Floating-point nondeterminism.** RandomForest with `n_jobs=-1` varies in the last 1–2
+  significant digits; model binaries and PNGs are not byte-identical across regenerations.
+- **Fingerprints depend on library versions** (pandas hashing); the stack is pinned and recorded
+  in every `RunRecord`.
+- **Holiday calendar** is US-only; **price and promotion** are assumed planned (known in advance)
+  unless `exogenous_known_in_advance` is false.
+- **Guards are API-level.** Holdout isolation is enforced by the domain interfaces and audited in
+  records; a caller holding the raw dataset could still bypass them.
+- **No service integration.** The existing `/api/forecasting` router and dashboard are unchanged
+  and do not use this domain.
