@@ -89,6 +89,29 @@ class ArtifactConfig(_Config):
     results_dir: str = "domains/forecasting/results"
 
 
+class TrainingConfig(_Config):
+    """Training-row policy. Warm-up rows (incomplete lag/rolling history) are excluded from fitting."""
+
+    exclude_incomplete_feature_rows: bool = True
+
+
+ErrorMetric = Literal["mae", "rmse", "abs_bias"]
+
+
+class EvaluationConfig(_Config):
+    primary_metric: Literal["mae", "rmse"] = "mae"
+    tie_breakers: tuple[ErrorMetric, ...] = ("rmse", "abs_bias")
+    postprocessing: Literal["none", "clip_non_negative"] = "clip_non_negative"
+    normalized_bias_min_denominator: float = Field(default=1e-9, gt=0)
+    float_tolerance: float = Field(default=1e-9, gt=0)
+
+    @model_validator(mode="after")
+    def _distinct(self) -> "EvaluationConfig":
+        if self.primary_metric in self.tie_breakers or len(set(self.tie_breakers)) != len(self.tie_breakers):
+            raise ValueError("tie_breakers must be distinct and exclude the primary metric")
+        return self
+
+
 class ReproducibilityConfig(_Config):
     seed: int = Field(default=42, ge=0)
 
@@ -108,6 +131,8 @@ class ExperimentConfig(_Config):
     partitions: PartitionLayout = Field(default_factory=PartitionLayout)
     features: FeatureConfig = Field(default_factory=FeatureConfig)
     models: tuple[ModelSpec, ...] = ()
+    training: TrainingConfig = Field(default_factory=TrainingConfig)
+    evaluation: EvaluationConfig = Field(default_factory=EvaluationConfig)
     artifacts: ArtifactConfig = Field(default_factory=ArtifactConfig)
     reproducibility: ReproducibilityConfig = Field(default_factory=ReproducibilityConfig)
     implementation: ImplementationConfig

@@ -1,0 +1,475 @@
+{
+  "artifacts": [
+    {
+      "name": "random_forest",
+      "sha256": "a2bc5c5ea13e75d9ef201eda122b6b700dde6d44619c3aceb919118c4e6d170b",
+      "version": "baseline-v1"
+    },
+    {
+      "name": "hist_gradient_boosting",
+      "sha256": "b67d69a27ecc9dee391841fd42b2261dc10b02ae754a72a7d9d5538ab7a38ecb",
+      "version": "baseline-v1"
+    },
+    {
+      "name": "ridge",
+      "sha256": "d6f96ebffbd4e5a39c64a9e58c383748fa530c4fedb18dfa0aeee2bfc6657f17",
+      "version": "baseline-v1"
+    }
+  ],
+  "comparison": {
+    "note": "Selected on baseline_eval only. The ranking reflects that period and is not a claim about performance under later or shifted distributions.",
+    "partition": "baseline_eval",
+    "postprocessing": "clip_non_negative",
+    "primary_metric": "mae",
+    "rows": [
+      {
+        "artifact_version": "baseline-v1",
+        "bias": -0.035035029150784394,
+        "config_hash": "56e341595d11782b2ba79abf1f1c011de82351053f50ffc1a1773c4cab4a2bde",
+        "data_fingerprint": "e642fffc646ba3444da387bdca6ffaead5c06ccf6b632ada52786d4f830b9c42",
+        "mae": 9.192933429582569,
+        "mae_raw": 9.192933429582569,
+        "model_label": "hist_gradient_boosting",
+        "model_name": "hist_gradient_boosting",
+        "n_observations": 16800,
+        "normalized_bias": -0.0009399263977138196,
+        "partition": "baseline_eval",
+        "r2": 0.8317075887066017,
+        "rank": 1,
+        "rmse": 15.235664700707733
+      },
+      {
+        "artifact_version": "baseline-v1",
+        "bias": 0.05511563331260118,
+        "config_hash": "56e341595d11782b2ba79abf1f1c011de82351053f50ffc1a1773c4cab4a2bde",
+        "data_fingerprint": "e642fffc646ba3444da387bdca6ffaead5c06ccf6b632ada52786d4f830b9c42",
+        "mae": 9.374065514721094,
+        "mae_raw": 9.374065514721094,
+        "model_label": "random_forest",
+        "model_name": "random_forest",
+        "n_observations": 16800,
+        "normalized_bias": 0.0014786526494461093,
+        "partition": "baseline_eval",
+        "r2": 0.8233377164335216,
+        "rank": 2,
+        "rmse": 15.609933746249746
+      },
+      {
+        "artifact_version": "baseline-v1",
+        "bias": -0.5546907568857239,
+        "config_hash": "56e341595d11782b2ba79abf1f1c011de82351053f50ffc1a1773c4cab4a2bde",
+        "data_fingerprint": "e642fffc646ba3444da387bdca6ffaead5c06ccf6b632ada52786d4f830b9c42",
+        "mae": 10.206127274361469,
+        "mae_raw": 10.224622884584187,
+        "model_label": "ridge",
+        "model_name": "ridge",
+        "n_observations": 16800,
+        "normalized_bias": -0.014881348684508734,
+        "partition": "baseline_eval",
+        "r2": 0.7867190756112064,
+        "rank": 3,
+        "rmse": 17.151620032853078
+      }
+    ],
+    "selected_model": "hist_gradient_boosting",
+    "tie_breakers": [
+      "rmse",
+      "abs_bias"
+    ]
+  },
+  "execution": {
+    "duration_seconds": 2.24,
+    "finished_at": "2026-12-02T01:39:18.476479+00:00",
+    "git_commit": "e0246ead2e2f7b375403252005dd253141c014b5",
+    "library_versions": {
+      "joblib": "1.5.1",
+      "numpy": "2.0.0",
+      "pandas": "2.2.3",
+      "pydantic": "2.11.7",
+      "scikit-learn": "1.7.1",
+      "scipy": "1.16.1"
+    },
+    "python_version": "3.13.18",
+    "started_at": "2026-12-02T01:39:16.236893+00:00"
+  },
+  "identity": {
+    "categorical_features": [
+      "store_id_code",
+      "product_id_code",
+      "category_code"
+    ],
+    "config_hash": "56e341595d11782b2ba79abf1f1c011de82351053f50ffc1a1773c4cab4a2bde",
+    "data_fingerprint": "e642fffc646ba3444da387bdca6ffaead5c06ccf6b632ada52786d4f830b9c42",
+    "experiment_id": "retail_baseline",
+    "feature_fingerprint": "99f9e489b705660177a7e79948a13d890ec0ef58335da0a2b80befc93b49a6d6",
+    "horizon_days": 7,
+    "min_lag_days": 7,
+    "model_features": [
+      "price",
+      "regular_price",
+      "promo",
+      "cal_day_of_week",
+      "cal_day_of_month",
+      "cal_month",
+      "cal_week_of_year",
+      "cal_is_weekend",
+      "cal_day_of_year_sin",
+      "cal_day_of_year_cos",
+      "is_holiday",
+      "is_major_shopping_day",
+      "is_reduced_trading_day",
+      "is_christmas_season",
+      "days_to_next_holiday",
+      "days_since_last_holiday",
+      "units_sold_lag_7d",
+      "units_sold_lag_14d",
+      "units_sold_lag_21d",
+      "units_sold_lag_28d",
+      "units_sold_roll_mean_7d_off7d",
+      "units_sold_roll_std_7d_off7d",
+      "units_sold_roll_mean_28d_off7d",
+      "units_sold_roll_std_28d_off7d",
+      "units_sold_roll_mean_91d_off7d",
+      "units_sold_roll_std_91d_off7d",
+      "price_roll_mean_28d_off7d",
+      "promo_roll_mean_28d_off7d",
+      "log_price",
+      "price_vs_reference",
+      "discount_depth",
+      "store_id_code",
+      "product_id_code",
+      "category_code"
+    ],
+    "models": [
+      {
+        "artifact_version": "baseline-v1",
+        "label": "random_forest",
+        "name": "random_forest",
+        "params": {
+          "max_depth": 18,
+          "max_features": 0.5,
+          "max_samples": 0.3,
+          "min_samples_leaf": 10,
+          "n_estimators": 100,
+          "n_jobs": -1
+        },
+        "seed": 42
+      },
+      {
+        "artifact_version": "baseline-v1",
+        "label": "hist_gradient_boosting",
+        "name": "hist_gradient_boosting",
+        "params": {
+          "l2_regularization": 1.0,
+          "learning_rate": 0.05,
+          "max_bins": 255,
+          "max_depth": null,
+          "max_iter": 300,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 40
+        },
+        "seed": 42
+      },
+      {
+        "artifact_version": "baseline-v1",
+        "label": "ridge",
+        "name": "ridge",
+        "params": {
+          "alpha": 1.0,
+          "fit_intercept": true
+        },
+        "seed": 42
+      }
+    ],
+    "partition_fingerprint": "ef28f9afb00565d7eb914ab1c37ea5b26148e9d4d4a28e93b1b19143404a8dd4",
+    "partition_spec": {
+      "gap_days": 7,
+      "windows": [
+        {
+          "end": "2025-05-28",
+          "name": "train",
+          "start": "2023-01-01"
+        },
+        {
+          "end": "2025-08-27",
+          "name": "baseline_eval",
+          "start": "2025-06-05"
+        },
+        {
+          "end": "2025-10-29",
+          "name": "recent_diagnostic",
+          "start": "2025-09-04"
+        },
+        {
+          "end": "2025-12-31",
+          "name": "recent_holdout",
+          "start": "2025-11-06"
+        }
+      ]
+    },
+    "run_id": "retail_baseline-baseline-v1",
+    "seeds": {
+      "hist_gradient_boosting": 42,
+      "random_forest": 42,
+      "reproducibility": 42,
+      "ridge": 42
+    }
+  },
+  "integrity_checks": {
+    "all_predictions_finite": true,
+    "artifacts_unmodified": true,
+    "eval_rows_with_missing_features": 0,
+    "holdout_accessed": false,
+    "keys_aligned_with_source_rows": true,
+    "negative_raw_predictions": {
+      "hist_gradient_boosting": 0,
+      "random_forest": 0,
+      "ridge": 251
+    },
+    "observations": 16800,
+    "partitions_evaluated": [
+      "train",
+      "baseline_eval"
+    ],
+    "predictions_per_model": {
+      "hist_gradient_boosting": 16800,
+      "random_forest": 16800,
+      "ridge": 16800
+    }
+  },
+  "metrics": {
+    "baseline_eval": {
+      "hist_gradient_boosting": {
+        "bias": -0.035035029150784394,
+        "mae": 9.192933429582569,
+        "normalized_bias": -0.0009399263977138196,
+        "r2": 0.8317075887066017,
+        "rmse": 15.235664700707733
+      },
+      "random_forest": {
+        "bias": 0.05511563331260118,
+        "mae": 9.374065514721094,
+        "normalized_bias": 0.0014786526494461093,
+        "r2": 0.8233377164335216,
+        "rmse": 15.609933746249746
+      },
+      "ridge": {
+        "bias": -0.5546907568857239,
+        "mae": 10.206127274361469,
+        "normalized_bias": -0.014881348684508734,
+        "r2": 0.7867190756112064,
+        "rmse": 17.151620032853078
+      }
+    },
+    "ranking": [
+      "hist_gradient_boosting",
+      "random_forest",
+      "ridge"
+    ],
+    "selected_model": "hist_gradient_boosting",
+    "train": {
+      "hist_gradient_boosting": {
+        "bias": 0.00040362018169451044,
+        "mae": 7.937168320382557,
+        "normalized_bias": 1.2060453089408523e-05,
+        "r2": 0.8527193805133704,
+        "rmse": 12.032301831450805
+      },
+      "random_forest": {
+        "bias": 0.0174437975100034,
+        "mae": 7.76723457665909,
+        "normalized_bias": 0.0005212328597824388,
+        "r2": 0.8407502086186216,
+        "rmse": 12.51167205837446
+      },
+      "ridge": {
+        "bias": 0.07845715180486056,
+        "mae": 9.69886855019339,
+        "normalized_bias": 0.0023443545238461335,
+        "r2": 0.7343507962930795,
+        "rmse": 16.15958397679999
+      }
+    }
+  },
+  "record_type": "baseline",
+  "run_record": {
+    "artifacts": [
+      {
+        "name": "random_forest",
+        "version": "baseline-v1"
+      },
+      {
+        "name": "hist_gradient_boosting",
+        "version": "baseline-v1"
+      },
+      {
+        "name": "ridge",
+        "version": "baseline-v1"
+      }
+    ],
+    "config_hash": "56e341595d11782b2ba79abf1f1c011de82351053f50ffc1a1773c4cab4a2bde",
+    "created_at": "2026-12-02T01:39:18.476347Z",
+    "data_fingerprint": "e642fffc646ba3444da387bdca6ffaead5c06ccf6b632ada52786d4f830b9c42",
+    "evaluations": [
+      {
+        "artifact": {
+          "name": "random_forest",
+          "version": "baseline-v1"
+        },
+        "metrics": {
+          "bias": 0.0174437975100034,
+          "mae": 7.76723457665909,
+          "normalized_bias": 0.0005212328597824388,
+          "r2": 0.8407502086186216,
+          "rmse": 12.51167205837446
+        },
+        "model_label": "random_forest",
+        "n_observations": 156400,
+        "partition": "train",
+        "period_end": "2025-05-28",
+        "period_start": "2023-04-08",
+        "stage": "baseline"
+      },
+      {
+        "artifact": {
+          "name": "hist_gradient_boosting",
+          "version": "baseline-v1"
+        },
+        "metrics": {
+          "bias": 0.00040362018169451044,
+          "mae": 7.937168320382557,
+          "normalized_bias": 1.2060453089408523e-05,
+          "r2": 0.8527193805133704,
+          "rmse": 12.032301831450805
+        },
+        "model_label": "hist_gradient_boosting",
+        "n_observations": 156400,
+        "partition": "train",
+        "period_end": "2025-05-28",
+        "period_start": "2023-04-08",
+        "stage": "baseline"
+      },
+      {
+        "artifact": {
+          "name": "ridge",
+          "version": "baseline-v1"
+        },
+        "metrics": {
+          "bias": 0.07845715180486056,
+          "mae": 9.69886855019339,
+          "normalized_bias": 0.0023443545238461335,
+          "r2": 0.7343507962930795,
+          "rmse": 16.15958397679999
+        },
+        "model_label": "ridge",
+        "n_observations": 156400,
+        "partition": "train",
+        "period_end": "2025-05-28",
+        "period_start": "2023-04-08",
+        "stage": "baseline"
+      },
+      {
+        "artifact": {
+          "name": "random_forest",
+          "version": "baseline-v1"
+        },
+        "metrics": {
+          "bias": 0.05511563331260118,
+          "mae": 9.374065514721094,
+          "normalized_bias": 0.0014786526494461093,
+          "r2": 0.8233377164335216,
+          "rmse": 15.609933746249746
+        },
+        "model_label": "random_forest",
+        "n_observations": 16800,
+        "partition": "baseline_eval",
+        "period_end": "2025-08-27",
+        "period_start": "2025-06-05",
+        "stage": "baseline"
+      },
+      {
+        "artifact": {
+          "name": "hist_gradient_boosting",
+          "version": "baseline-v1"
+        },
+        "metrics": {
+          "bias": -0.035035029150784394,
+          "mae": 9.192933429582569,
+          "normalized_bias": -0.0009399263977138196,
+          "r2": 0.8317075887066017,
+          "rmse": 15.235664700707733
+        },
+        "model_label": "hist_gradient_boosting",
+        "n_observations": 16800,
+        "partition": "baseline_eval",
+        "period_end": "2025-08-27",
+        "period_start": "2025-06-05",
+        "stage": "baseline"
+      },
+      {
+        "artifact": {
+          "name": "ridge",
+          "version": "baseline-v1"
+        },
+        "metrics": {
+          "bias": -0.5546907568857239,
+          "mae": 10.206127274361469,
+          "normalized_bias": -0.014881348684508734,
+          "r2": 0.7867190756112064,
+          "rmse": 17.151620032853078
+        },
+        "model_label": "ridge",
+        "n_observations": 16800,
+        "partition": "baseline_eval",
+        "period_end": "2025-08-27",
+        "period_start": "2025-06-05",
+        "stage": "baseline"
+      }
+    ],
+    "experiment_id": "retail_baseline",
+    "git_commit": "e0246ead2e2f7b375403252005dd253141c014b5",
+    "holdout_accessed": false,
+    "library_versions": {
+      "joblib": "1.5.1",
+      "numpy": "2.0.0",
+      "pandas": "2.2.3",
+      "pydantic": "2.11.7",
+      "scikit-learn": "1.7.1",
+      "scipy": "1.16.1"
+    },
+    "partition_spec": {
+      "gap_days": 7,
+      "windows": [
+        {
+          "end": "2025-05-28",
+          "name": "train",
+          "start": "2023-01-01"
+        },
+        {
+          "end": "2025-08-27",
+          "name": "baseline_eval",
+          "start": "2025-06-05"
+        },
+        {
+          "end": "2025-10-29",
+          "name": "recent_diagnostic",
+          "start": "2025-09-04"
+        },
+        {
+          "end": "2025-12-31",
+          "name": "recent_holdout",
+          "start": "2025-11-06"
+        }
+      ]
+    },
+    "python_version": "3.13.18",
+    "run_id": "retail_baseline-baseline-v1",
+    "seed": 42,
+    "stage": "baseline",
+    "task": {
+      "frequency": "D",
+      "horizon_days": 7,
+      "min_lag_days": 7
+    }
+  }
+}

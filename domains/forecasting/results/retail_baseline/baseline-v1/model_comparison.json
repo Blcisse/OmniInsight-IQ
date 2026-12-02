@@ -1,0 +1,61 @@
+{
+  "note": "Selected on baseline_eval only. The ranking reflects that period and is not a claim about performance under later or shifted distributions.",
+  "partition": "baseline_eval",
+  "postprocessing": "clip_non_negative",
+  "primary_metric": "mae",
+  "rows": [
+    {
+      "artifact_version": "baseline-v1",
+      "bias": -0.035035029150784394,
+      "config_hash": "56e341595d11782b2ba79abf1f1c011de82351053f50ffc1a1773c4cab4a2bde",
+      "data_fingerprint": "e642fffc646ba3444da387bdca6ffaead5c06ccf6b632ada52786d4f830b9c42",
+      "mae": 9.192933429582569,
+      "mae_raw": 9.192933429582569,
+      "model_label": "hist_gradient_boosting",
+      "model_name": "hist_gradient_boosting",
+      "n_observations": 16800,
+      "normalized_bias": -0.0009399263977138196,
+      "partition": "baseline_eval",
+      "r2": 0.8317075887066017,
+      "rank": 1,
+      "rmse": 15.235664700707733
+    },
+    {
+      "artifact_version": "baseline-v1",
+      "bias": 0.05511563331260118,
+      "config_hash": "56e341595d11782b2ba79abf1f1c011de82351053f50ffc1a1773c4cab4a2bde",
+      "data_fingerprint": "e642fffc646ba3444da387bdca6ffaead5c06ccf6b632ada52786d4f830b9c42",
+      "mae": 9.374065514721094,
+      "mae_raw": 9.374065514721094,
+      "model_label": "random_forest",
+      "model_name": "random_forest",
+      "n_observations": 16800,
+      "normalized_bias": 0.0014786526494461093,
+      "partition": "baseline_eval",
+      "r2": 0.8233377164335216,
+      "rank": 2,
+      "rmse": 15.609933746249746
+    },
+    {
+      "artifact_version": "baseline-v1",
+      "bias": -0.5546907568857239,
+      "config_hash": "56e341595d11782b2ba79abf1f1c011de82351053f50ffc1a1773c4cab4a2bde",
+      "data_fingerprint": "e642fffc646ba3444da387bdca6ffaead5c06ccf6b632ada52786d4f830b9c42",
+      "mae": 10.206127274361469,
+      "mae_raw": 10.224622884584187,
+      "model_label": "ridge",
+      "model_name": "ridge",
+      "n_observations": 16800,
+      "normalized_bias": -0.014881348684508734,
+      "partition": "baseline_eval",
+      "r2": 0.7867190756112064,
+      "rank": 3,
+      "rmse": 17.151620032853078
+    }
+  ],
+  "selected_model": "hist_gradient_boosting",
+  "tie_breakers": [
+    "rmse",
+    "abs_bias"
+  ]
+}

@@ -24,9 +24,12 @@ Dependencies point one way only. The domain layer works with *entities*, a *time
 | `config.py` | `ExperimentConfig` loading/validation, deterministic `config_hash`, repository paths, environment capture |
 | `core_bridge.py` | The only access to OIIQ core: explicit-version artifact save/load, regression metrics, model ranking, tabular loading |
 | `models/base.py` | `ForecastModel` protocol and `BaseForecastModel` template (input validation, fixed feature order, seed) |
-| `models/registry.py` | `ModelRegistry`: validated registration and lookup of adapter factories |
-| `training.py` | `train_model` (train partition only) and `persist_trained_model` (immutable explicit versions) |
-| `inference.py` | `load_trained_model` (explicit version) and `predict` (never refits) |
+| `models/registry.py` | `ModelRegistry`; `build_default_registry()` registers the three scikit-learn adapters |
+| `models/sklearn_adapters.py` | `random_forest`, `hist_gradient_boosting`, `ridge` adapters with strict hyperparameter validation and model-specific preprocessing |
+| `training.py` | Training pipeline: one shared training matrix from `train` (warm-up rows excluded), fit every model, persist immutable versions, in-sample metrics |
+| `evaluation.py` | MAE/RMSE/bias/normalized bias, keyed prediction tables, deterministic model comparison, baseline evaluation from pinned artifacts |
+| `records.py` | Run identity (deterministic) vs. execution metadata, immutable record writing and verification |
+| `inference.py` | `load_trained_model` / `forecast_pinned` (explicit version), `predict` (never refits), post-processing |
 | `data/validation.py` | Schema/type/timestamp/entity/duplicate checks, quality report, dataset fingerprint |
 | `data/partitioning.py` | Four-way chronological partition planning and guarded partition access |
 | `features/base.py` | `FeatureTransformer` interface, `FeaturePipeline` (train-only fitting), feature availability guard |
@@ -63,7 +66,20 @@ Dependencies point one way only. The domain layer works with *entities*, a *time
   `EvaluationResult` rejects holdout evaluations outside the `final_verification` stage, and
   `RunRecord` requires `holdout_accessed=True` for them.
 
-## 5. Reproducibility
+## 5. Training and evaluation flow
+
+```
+config → verified dataset (fingerprint vs. regeneration) → validate → partitions → features (fit on train)
+      → training matrix (train only, warm-up rows excluded; identical for every model)
+      → fit each registered adapter → persist <model>@<version> (refuses existing versions)
+      → load pinned versions → check provenance (config, data, partition, feature fingerprints)
+      → predict train (in-sample) and baseline_eval → metrics → ranked comparison → baseline record
+```
+
+`recent_diagnostic` and `recent_holdout` are not used. Artifact files are hashed before and
+after evaluation to prove that loading and predicting do not modify them.
+
+## 6. Reproducibility
 
 - Configurations are hashed after validation (`config_hash`), so key order and implicit
   defaults do not change the hash.
@@ -73,7 +89,7 @@ Dependencies point one way only. The domain layer works with *entities*, a *time
   git commit, partition spec, artifact references and evaluations.
 - Model artifacts are immutable: a version is written once and loaded by explicit reference.
 
-## 6. Retail implementation
+## 7. Retail implementation
 
 | Module | Responsibility |
 |---|---|
@@ -82,5 +98,5 @@ Dependencies point one way only. The domain layer works with *entities*, a *time
 | `synthetic.py` | Seeded synthetic demand generator with a controlled recent-period shift |
 | `dataset.py` | CSV adapter for generated or user-supplied data, generated-data persistence |
 | `features.py` | Retail calendar, price and promotion features; retail feature pipeline |
-| `scenarios.py` | Retail experiment scenario built from an `ExperimentConfig` |
-| `run.py` | Command-line entry point (`generate`, `prepare`) |
+| `scenarios.py` | Retail experiment scenario built from an `ExperimentConfig`; verified dataset loading |
+| `run.py` | Command-line entry point (`generate`, `prepare`, `train`, `evaluate`) |

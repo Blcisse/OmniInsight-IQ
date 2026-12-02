@@ -62,5 +62,7 @@ class ModelRegistry:
 
 
 def build_default_registry() -> ModelRegistry:
-    """Fresh registry for domain runs. Concrete adapters are registered by later phases."""
-    return ModelRegistry()
+    """Fresh registry with the approved scikit-learn adapters registered."""
+    from .sklearn_adapters import register_sklearn_models
+
+    return register_sklearn_models(ModelRegistry())

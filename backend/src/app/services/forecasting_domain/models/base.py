@@ -2,12 +2,13 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Any, Protocol, runtime_checkable
+from dataclasses import dataclass, field
+from typing import Any, Protocol, Sequence, runtime_checkable
 
 import numpy as np
 import pandas as pd
 
-from ..contracts import ModelSpec
+from ..contracts import ModelSpec, PartitionWindow
 
 
 class ModelNotFittedError(RuntimeError):
@@ -24,7 +25,9 @@ class ForecastModel(Protocol):
 
     spec: ModelSpec
 
-    def fit(self, X: pd.DataFrame, y: pd.Series) -> "ForecastModel": ...
+    def fit(
+        self, X: pd.DataFrame, y: pd.Series, *, categorical_features: Sequence[str] = ()
+    ) -> "ForecastModel": ...
 
     def predict(self, X: pd.DataFrame) -> np.ndarray: ...
 
@@ -40,6 +43,7 @@ class BaseForecastModel(ABC):
     def __init__(self, spec: ModelSpec) -> None:
         self.spec = spec
         self.feature_names_: tuple[str, ...] | None = None
+        self.categorical_features_: tuple[str, ...] = ()
 
     @property
     def seed(self) -> int | None:
@@ -52,7 +56,10 @@ class BaseForecastModel(ABC):
     def get_params(self) -> dict[str, Any]:
         return dict(self.spec.params)
 
-    def fit(self, X: pd.DataFrame, y: pd.Series) -> "BaseForecastModel":
+    def fit(
+        self, X: pd.DataFrame, y: pd.Series, *, categorical_features: Sequence[str] = ()
+    ) -> "BaseForecastModel":
+        """Fit on ``X``; ``categorical_features`` names columns holding integer category codes."""
         if not isinstance(X, pd.DataFrame):
             raise TypeError("X must be a pandas DataFrame")
         if X.empty or X.shape[1] == 0:
@@ -64,6 +71,10 @@ class BaseForecastModel(ABC):
             raise ValueError("y contains missing or non-finite values")
         if len(set(X.columns)) != X.shape[1]:
             raise ValueError("X has duplicate column names")
+        unknown = [c for c in categorical_features if c not in X.columns]
+        if unknown:
+            raise ValueError(f"categorical features not in X: {unknown}")
+        self.categorical_features_ = tuple(categorical_features)
         self._fit(X, pd.Series(y_arr, index=X.index))
         self.feature_names_ = tuple(str(c) for c in X.columns)
         return self
@@ -85,3 +96,21 @@ class BaseForecastModel(ABC):
 
     @abstractmethod
     def _predict(self, X: pd.DataFrame) -> np.ndarray: ...
+
+
+@dataclass(frozen=True)
+class TrainedModel:
+    """A fitted adapter plus everything needed to reuse it without refitting.
+
+    ``feature_pipeline`` (optional) is the fitted feature pipeline the model was trained
+    with; ``provenance`` records configuration/data identities for audit.
+    """
+
+    spec: ModelSpec
+    model: ForecastModel
+    feature_names: tuple[str, ...]
+    n_train_rows: int
+    fit_window: PartitionWindow | None = None
+    categorical_features: tuple[str, ...] = ()
+    feature_pipeline: Any = None
+    provenance: dict[str, Any] = field(default_factory=dict)

@@ -12,6 +12,7 @@ the legacy forecast inference helpers that refit loaded models.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any, Mapping
@@ -73,6 +74,18 @@ def read_artifact_metadata(models_dir: str | Path, ref: ArtifactRef) -> dict[str
     if not path.is_file():
         raise ArtifactNotFoundError(f"artifact {ref.name}@{ref.version} not found in {models_dir}")
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def artifact_digest(models_dir: str | Path, ref: ArtifactRef) -> str:
+    """sha256 over every file of one artifact version (used to prove loads never mutate it)."""
+    root = _version_dir(models_dir, ref)
+    if not (root / "metadata.json").is_file():
+        raise ArtifactNotFoundError(f"artifact {ref.name}@{ref.version} not found in {models_dir}")
+    digest = hashlib.sha256()
+    for path in sorted(p for p in root.rglob("*") if p.is_file()):
+        digest.update(path.relative_to(root).as_posix().encode("utf-8"))
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
 
 
 def list_artifact_versions(models_dir: str | Path, name: str) -> list[str]:

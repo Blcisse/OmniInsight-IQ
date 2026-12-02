@@ -22,7 +22,13 @@ explicitly written defaults do not change it.
 | `features.rolling_windows_days` | `[7, 28, 91]` | Windows end `min_lag_days` before the target date. |
 | `features.rolling_statistics` | `["mean", "std"]` | Any of `mean`, `std`, `min`, `max`. |
 | `features.calendar_features` | see `config.py` | Calendar parts of the target date. |
-| `models` | `[]` | Each entry: `name` (registry key), optional `label`, `params`, `seed`, and a required explicit `artifact_version`. |
+| `models` | `[]` | Each entry: `name` (registry key), optional `label`, `params`, `seed`, and a required explicit `artifact_version`. All models of one run share the same `artifact_version`. |
+| `training.exclude_incomplete_feature_rows` | `true` | Train rows without complete lag/rolling history (feature warm-up) are not fitted. |
+| `evaluation.primary_metric` | `"mae"` | Ranking metric (`mae` or `rmse`). |
+| `evaluation.tie_breakers` | `["rmse", "abs_bias"]` | Applied in order; exact ties fall back to the model label. |
+| `evaluation.postprocessing` | `"clip_non_negative"` | Applied to raw predictions before metrics; raw values are recorded too. |
+| `evaluation.normalized_bias_min_denominator` | `1e-9` | Normalized bias is `null` when mean actual is below this. |
+| `evaluation.float_tolerance` | `1e-9` | Tolerance used to verify re-runs against stored records. |
 | `artifacts.models_dir` | `domains/forecasting/artifacts/models` | Not committed. |
 | `artifacts.results_dir` | `domains/forecasting/results` | Committed evaluation records. |
 | `reproducibility.seed` | `42` | Model seed. |
@@ -34,6 +40,31 @@ Partitions are laid out backwards from the last date in the data:
 `recent_holdout`, gap, `recent_diagnostic`, gap, `baseline_eval`, gap, and `train` takes the
 remainder. Preparation fails if `train` is shorter than the feature warm-up plus
 `min_train_days`.
+
+### Models
+
+| `name` | Adapter | Preprocessing | Allowed `params` |
+|---|---|---|---|
+| `random_forest` | `RandomForestRegressor` | none (ordinal category codes, native missing values) | `n_estimators`, `max_depth`, `min_samples_leaf`, `max_features`, `max_samples`, `n_jobs` |
+| `hist_gradient_boosting` | `HistGradientBoostingRegressor` | native categorical splits; unknown code → missing; early stopping disabled | `learning_rate`, `max_iter`, `max_depth`, `max_leaf_nodes`, `min_samples_leaf`, `l2_regularization`, `max_bins` |
+| `ridge` | `Ridge` | median imputation + `StandardScaler` (numeric), `OneHotEncoder(handle_unknown="ignore", sparse_output=False)` (categorical) | `alpha`, `fit_intercept` |
+
+Unknown keys are rejected. Seeds come only from `seed` (default 42); `random_state` and
+`early_stopping` are not accepted as params. Metrics are MAE, RMSE, bias
+(`mean(predicted − actual)`, positive = over-forecast), normalized bias (bias / mean actual)
+and R².
+
+### Retail baseline hyperparameters (`baseline-v1`)
+
+Fixed, untuned values chosen for reliable accuracy at a run time of under a minute on 4 CPUs:
+
+| Model | Values | Rationale |
+|---|---|---|
+| random_forest | 100 trees, `max_depth=18`, `min_samples_leaf=10`, `max_features=0.5`, `max_samples=0.3`, `n_jobs=-1` | Row/feature subsampling keeps training ≈10 s and the artifact ≈40 MB; leaf size limits overfitting on noisy daily counts. |
+| hist_gradient_boosting | `learning_rate=0.05`, `max_iter=300`, `max_leaf_nodes=31`, `min_samples_leaf=40`, `l2_regularization=1.0` | Conservative learning rate with enough iterations to converge; regularisation for Poisson-like noise. No early stopping (it would use a random split). |
+| ridge | `alpha=1.0` | Standard mild regularisation on scaled inputs. |
+
+No hyperparameter search was run for the baseline.
 
 ## 2. Retail parameters (`implementation.params`, name `retail`)
 
@@ -94,6 +125,50 @@ Validate, partition and featurise the generated data (or a user CSV with `--data
 
 ```bash
 PYTHONPATH=backend python -m src.app.services.forecasting_retail.run --config domains/forecasting/configs/retail/baseline.json --stage prepare
+```
+
+Train the configured models on `train` (artifacts are immutable; re-running the same
+version is refused):
+
+```bash
+PYTHONPATH=backend python -m src.app.services.forecasting_retail.run --config domains/forecasting/configs/retail/baseline.json --stage train
+```
+
+Evaluate the pinned artifact versions on `baseline_eval` and write the baseline record
+(re-running verifies the stored record and writes nothing):
+
+```bash
+PYTHONPATH=backend python -m src.app.services.forecasting_retail.run --config domains/forecasting/configs/retail/baseline.json --stage evaluate
+```
+
+`train` and `evaluate` first check that the stored dataset's fingerprint matches a fresh
+regeneration from the configuration. `--models-dir`, `--results-dir` and `--data-dir`
+redirect a run (for example, a reproducibility repeat into a scratch directory). Known
+failures exit with code 2 and a JSON error on stderr.
+
+Outputs:
+
+| Path | Committed | Contents |
+|---|---|---|
+| `domains/forecasting/artifacts/models/<model>/<version>/` | no | `model.joblib` (fitted adapter, model-specific preprocessing and the fitted feature pipeline) and `metadata.json` |
+| `domains/forecasting/results/<experiment_id>/<version>/training_record.json` | yes | Identity, training rows, in-sample metrics, artifacts |
+| `.../baseline_record.json` | yes | Identity, train and `baseline_eval` metrics, comparison, integrity checks, artifact digests, `RunRecord` |
+| `.../model_comparison.json`, `.csv` | yes | Ranked models with fingerprints |
+| `.../predictions_baseline_eval.csv` | yes | Keys, actuals, raw and post-processed predictions per model |
+
+Pinned-version inference from Python:
+
+```python
+from src.app.services.forecasting_domain.contracts import ArtifactRef
+from src.app.services.forecasting_domain.inference import forecast_pinned
+
+forecast = forecast_pinned(
+    "domains/forecasting/artifacts/models",
+    ArtifactRef(name="hist_gradient_boosting", version="baseline-v1"),
+    feature_frame,                      # rows featurised with the same pipeline
+    key_columns=["store_id", "product_id", "date"],
+    postprocessing="clip_non_negative",
+)
 ```
 
 Run the isolated test suite:
