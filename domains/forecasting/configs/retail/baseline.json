@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "experiment_id": "retail_baseline",
+  "description": "Retail demand forecasting on the seeded synthetic dataset: 7-day horizon, four chronological partitions, controlled recent-period shift.",
+  "task": {
+    "horizon_days": 7,
+    "frequency": "D"
+  },
+  "partitions": {
+    "gap_days": 7,
+    "baseline_eval_days": 84,
+    "recent_diagnostic_days": 56,
+    "recent_holdout_days": 56,
+    "min_train_days": 365
+  },
+  "features": {
+    "target_lags_days": [7, 14, 21, 28],
+    "rolling_windows_days": [7, 28, 91],
+    "rolling_statistics": ["mean", "std"],
+    "calendar_features": [
+      "day_of_week",
+      "day_of_month",
+      "month",
+      "week_of_year",
+      "is_weekend",
+      "day_of_year_sin",
+      "day_of_year_cos"
+    ]
+  },
+  "models": [],
+  "artifacts": {
+    "models_dir": "domains/forecasting/artifacts/models",
+    "results_dir": "domains/forecasting/results"
+  },
+  "reproducibility": {
+    "seed": 42
+  },
+  "implementation": {
+    "name": "retail",
+    "params": {
+      "dataset_name": "retail_synthetic_v1",
+      "exogenous_known_in_advance": true,
+      "features": {
+        "price_reference_window_days": 28,
+        "promo_intensity_window_days": 28,
+        "holiday_proximity_cap_days": 30
+      },
+      "generator": {
+        "seed": 20260101,
+        "start_date": "2023-01-01",
+        "end_date": "2025-12-31",
+        "n_stores": 10,
+        "n_products": 20,
+        "weekly_promo_probability": 0.1,
+        "store_promo_participation": 0.85,
+        "noise_sigma": 0.25,
+        "shift": {
+          "enabled": true,
+          "start_date": "2025-09-04",
+          "price_level_multiplier": 1.06,
+          "elasticity_multiplier": 0.7,
+          "promo_lift_multiplier": 0.4,
+          "promo_frequency_multiplier": 1.5,
+          "demand_level_multiplier": 0.92,
+          "description": "Recent-period regime change: promotion fatigue (incremental promo lift x0.4), weaker discount response (price elasticity x0.7), a 6% regular-price increase, 50% more frequent promotions and an 8% underlying demand softening."
+        }
+      }
+    }
+  }
+}

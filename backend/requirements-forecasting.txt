@@ -1,0 +1,11 @@
+# OIIQ Forecasting Domain — minimal runtime and test dependencies.
+# Versions match the pins in backend/requirements.txt where they exist there.
+# Install: pip install -r backend/requirements-forecasting.txt
+pandas==2.2.3
+numpy==2.0.0
+scipy==1.16.1
+scikit-learn==1.7.1
+joblib==1.5.1
+pydantic==2.11.7
+matplotlib==3.10.7
+pytest>=7.4.0

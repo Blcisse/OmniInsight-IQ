@@ -1,0 +1,86 @@
+# Forecasting Domain Architecture
+
+## 1. Layers
+
+```
+OIIQ core (unchanged)
+  src.ai.model_training.{save_load_model, evaluate_model, dataset_loader}
+        ▲  imported only by forecasting_domain/core_bridge.py
+        │
+forecasting_domain  (industry-agnostic)          backend/src/app/services/forecasting_domain/
+        ▲  imported by
+        │
+forecasting_retail  (retail implementation)      backend/src/app/services/forecasting_retail/
+```
+
+Dependencies point one way only. The domain layer works with *entities*, a *time column*, a
+*target* and *features*; an industry implementation maps its own columns onto those roles.
+
+## 2. Domain modules
+
+| Module | Responsibility |
+|---|---|
+| `contracts.py` | Immutable Pydantic contracts: `DatasetSpec`, `FeatureDefinition`, `ForecastTask`, `PartitionWindow`, `PartitionSpec`, `ModelSpec`, `ArtifactRef`, `MetricSet`, `EvaluationResult`, `RunRecord` |
+| `config.py` | `ExperimentConfig` loading/validation, deterministic `config_hash`, repository paths, environment capture |
+| `core_bridge.py` | The only access to OIIQ core: explicit-version artifact save/load, regression metrics, model ranking, tabular loading |
+| `models/base.py` | `ForecastModel` protocol and `BaseForecastModel` template (input validation, fixed feature order, seed) |
+| `models/registry.py` | `ModelRegistry`: validated registration and lookup of adapter factories |
+| `training.py` | `train_model` (train partition only) and `persist_trained_model` (immutable explicit versions) |
+| `inference.py` | `load_trained_model` (explicit version) and `predict` (never refits) |
+| `data/validation.py` | Schema/type/timestamp/entity/duplicate checks, quality report, dataset fingerprint |
+| `data/partitioning.py` | Four-way chronological partition planning and guarded partition access |
+| `features/base.py` | `FeatureTransformer` interface, `FeaturePipeline` (train-only fitting), feature availability guard |
+| `features/temporal.py` | Calendar, entity-grouped lag and rolling-window features with a leakage floor |
+| `features/categorical.py` | Train-only categorical code encoder |
+| `preparation.py` | Generic flow: validate → plan partitions → fit features on train → partition |
+
+## 3. Core reuse
+
+| Core utility | Use |
+|---|---|
+| `save_load_model.save_model` / `load_model` | Reused for artifact persistence. The bridge refuses existing versions and always loads an explicit version (no "latest"). |
+| `evaluate_model.evaluate_regression` / `compare_models` | Reused for MAE/RMSE/R² and error-based ranking. |
+| `dataset_loader.load_dataset` | Reused for CSV/Parquet/JSON loading. |
+| `dataset_loader.train_test_split_df` | **Not used** — random shuffling leaks future data. |
+| `preprocess_pipeline.build_preprocess_pipeline` | **Not used** — incompatible with scikit-learn 1.7.1. |
+| `ai/forecasting/forecast_inference` | **Not used** — accuracy helper refits loaded models. |
+
+## 4. Temporal integrity rules
+
+- **Horizon and lag floor.** `ForecastTask.horizon_days` defaults to 7.
+  `min_lag_days = max(7, horizon_days)`. Every target-derived feature for target time `t` uses
+  observations at or before `t − min_lag_days` only.
+- **Feature availability.** Each feature declares `static`, `known_in_advance`, `observed` or
+  `lagged`. `observed` values (and the target) are never model inputs; they may only enter
+  through lag/rolling transformers.
+- **Partitions.** `train → baseline_eval → recent_diagnostic → recent_holdout`, strictly ordered,
+  non-overlapping, separated by gaps of at least `max(7, horizon_days)` days. Gap rows belong to
+  no partition but remain available as feature history.
+- **Train-only fitting.** `FeaturePipeline.fit` accepts only the `train` window; stateful
+  transformers learn from train rows only.
+- **Holdout isolation.** `PartitionedData` refuses access to `recent_holdout` except through
+  `release_holdout_for_final_verification(stage=final_verification)`, which is logged.
+  `EvaluationResult` rejects holdout evaluations outside the `final_verification` stage, and
+  `RunRecord` requires `holdout_accessed=True` for them.
+
+## 5. Reproducibility
+
+- Configurations are hashed after validation (`config_hash`), so key order and implicit
+  defaults do not change the hash.
+- Validated datasets are fingerprinted (`dataset_fingerprint`) on canonical sort order and
+  dtypes; regenerating or re-loading the same data yields the same fingerprint.
+- `RunRecord` captures config hash, data fingerprint, seed, Python and library versions,
+  git commit, partition spec, artifact references and evaluations.
+- Model artifacts are immutable: a version is written once and loaded by explicit reference.
+
+## 6. Retail implementation
+
+| Module | Responsibility |
+|---|---|
+| `schema.py` | Canonical retail columns, CSV column mapping, mapping to `DatasetSpec` |
+| `calendar.py` | Retail holiday calendar |
+| `synthetic.py` | Seeded synthetic demand generator with a controlled recent-period shift |
+| `dataset.py` | CSV adapter for generated or user-supplied data, generated-data persistence |
+| `features.py` | Retail calendar, price and promotion features; retail feature pipeline |
+| `scenarios.py` | Retail experiment scenario built from an `ExperimentConfig` |
+| `run.py` | Command-line entry point (`generate`, `prepare`) |

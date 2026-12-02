@@ -19,3 +19,7 @@ node_modules/
 .DS_Store
 *.db
 .env
+
+# Forecasting Domain: regenerated deterministically from config + seed (not committed)
+domains/forecasting/data/generated/
+domains/forecasting/artifacts/
