@@ -1,0 +1,124 @@
+# Forecasting Domain Configuration Guide
+
+Experiments are defined by JSON files under `domains/forecasting/configs/<industry>/` and
+validated by `ExperimentConfig` (`forecasting_domain/config.py`). Unknown keys are rejected.
+The configuration hash (`config_hash`) is computed after validation, so key order and
+explicitly written defaults do not change it.
+
+## 1. Generic sections
+
+| Key | Default | Rules |
+|---|---|---|
+| `schema_version` | `"1.0"` | Only `"1.0"` is accepted. |
+| `experiment_id` | — | Lower snake_case. |
+| `task.horizon_days` | `7` | 1–366. |
+| `task.min_lag_days` | `max(7, horizon_days)` | Must be `>= max(7, horizon_days)`. |
+| `partitions.gap_days` | `7` | Must be `>= max(7, horizon_days)`. |
+| `partitions.baseline_eval_days` | `84` | `>= 7` |
+| `partitions.recent_diagnostic_days` | `56` | `>= 7` |
+| `partitions.recent_holdout_days` | `56` | `>= 7` |
+| `partitions.min_train_days` | `365` | Usable train days *after* feature warm-up. |
+| `features.target_lags_days` | `[7, 14, 21, 28]` | Every lag `>= min_lag_days`. |
+| `features.rolling_windows_days` | `[7, 28, 91]` | Windows end `min_lag_days` before the target date. |
+| `features.rolling_statistics` | `["mean", "std"]` | Any of `mean`, `std`, `min`, `max`. |
+| `features.calendar_features` | see `config.py` | Calendar parts of the target date. |
+| `models` | `[]` | Each entry: `name` (registry key), optional `label`, `params`, `seed`, and a required explicit `artifact_version`. |
+| `artifacts.models_dir` | `domains/forecasting/artifacts/models` | Not committed. |
+| `artifacts.results_dir` | `domains/forecasting/results` | Committed evaluation records. |
+| `reproducibility.seed` | `42` | Model seed. |
+| `implementation` | — | `{"name": <industry>, "params": {...}}`, validated by that implementation. |
+
+Relative paths resolve against the repository root (override with `OIIQ_REPO_ROOT`).
+
+Partitions are laid out backwards from the last date in the data:
+`recent_holdout`, gap, `recent_diagnostic`, gap, `baseline_eval`, gap, and `train` takes the
+remainder. Preparation fails if `train` is shorter than the feature warm-up plus
+`min_train_days`.
+
+## 2. Retail parameters (`implementation.params`, name `retail`)
+
+| Key | Default | Meaning |
+|---|---|---|
+| `dataset_name` | — | Folder name for generated data. |
+| `exogenous_known_in_advance` | `true` | `true`: price, regular price and promotion are retailer-planned and used for the target date. `false`: they are treated as observed-only and enter models solely as 7-day lags. |
+| `features.price_reference_window_days` | `28` | Window for the lagged reference price (`price_vs_reference`). |
+| `features.promo_intensity_window_days` | `28` | Window for lagged promotion intensity. |
+| `features.holiday_proximity_cap_days` | `30` | Cap for days-to/since-holiday features. |
+| `generator.seed` | `20260101` | Dataset seed. |
+| `generator.start_date` / `end_date` | `2023-01-01` / `2025-12-31` | Inclusive date range. |
+| `generator.n_stores` / `n_products` | `10` / `20` | Panel size. |
+| `generator.weekly_promo_probability` | `0.10` | Chance a product runs a chain-wide promotion in a given week. |
+| `generator.store_promo_participation` | `0.85` | Chance a store joins a running promotion. |
+| `generator.noise_sigma` | `0.25` | Log-normal demand noise. |
+| `generator.shift.*` | disabled | Controlled recent-period shift (below). |
+
+### Controlled distribution shift
+
+From `shift.start_date` onward (inclusive) the generator applies:
+
+| Parameter | Baseline config | Effect |
+|---|---|---|
+| `price_level_multiplier` | `1.06` | Regular prices step up 6 %. |
+| `elasticity_multiplier` | `0.7` | Price elasticity is 30 % weaker. |
+| `promo_lift_multiplier` | `0.4` | Incremental promotion lift falls to 40 % of its former size. |
+| `promo_frequency_multiplier` | `1.5` | Promotions are 50 % more frequent. |
+| `demand_level_multiplier` | `0.92` | Underlying demand softens 8 %. |
+
+For synthetic data, preparation enforces that the shift starts after `baseline_eval` ends
+and no later than the first day of `recent_diagnostic`. In the baseline configuration it
+starts exactly on the first `recent_diagnostic` day (2025-09-04) and continues through
+`recent_holdout`.
+
+The generated dataset contains only observable columns:
+`date, store_id, product_id, category, regular_price, price, promo, units_sold`.
+The latent parameters (per-product elasticity and lift, store factors, shift settings) are
+written to the dataset manifest for documentation and dataset tests. They are never features.
+
+## 3. Commands (repository root)
+
+```bash
+pip install -r backend/requirements-forecasting.txt
+```
+
+Generate the synthetic dataset and its manifest:
+
+```bash
+PYTHONPATH=backend python -m src.app.services.forecasting_retail.run --config domains/forecasting/configs/retail/baseline.json --stage generate
+```
+
+Output: `domains/forecasting/data/generated/retail/<dataset_name>/retail_data.csv` and
+`manifest.json` (not committed). The command prints the config hash, dataset fingerprint,
+partition boundaries and model feature list.
+
+Validate, partition and featurise the generated data (or a user CSV with `--data`):
+
+```bash
+PYTHONPATH=backend python -m src.app.services.forecasting_retail.run --config domains/forecasting/configs/retail/baseline.json --stage prepare
+```
+
+Run the isolated test suite:
+
+```bash
+python -m pytest backend/tests/forecasting -q
+```
+
+## 4. Using a real retail CSV
+
+Required columns: `date`, `store_id`, `product_id`, `price`, `units_sold`.
+Optional columns: `category`, `regular_price`, `promo` (0/1).
+Other column names can be mapped with `RetailColumnMapping`:
+
+```python
+from src.app.services.forecasting_retail.dataset import load_retail_csv
+from src.app.services.forecasting_retail.schema import RetailColumnMapping
+
+validated = load_retail_csv(
+    "sales.csv",
+    mapping=RetailColumnMapping(date="Day", store_id="Shop", product_id="SKU", units_sold="Qty", price="SellPrice"),
+)
+```
+
+Validation rejects missing required columns, unparseable or time-of-day timestamps,
+missing/negative/non-numeric targets, non-0/1 promotion flags and duplicate
+store/product/date rows. Missing dates are allowed: lag features read exact calendar
+offsets and yield empty values rather than shifting rows.
