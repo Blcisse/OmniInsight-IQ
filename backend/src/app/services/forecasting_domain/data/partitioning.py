@@ -1,8 +1,9 @@
 """Four-way chronological partitioning with an access-guarded final holdout."""
 from __future__ import annotations
 
+import hashlib
 from datetime import date, datetime, timedelta, timezone
-from typing import Any
+from typing import Any, Sequence
 
 import pandas as pd
 
@@ -145,6 +146,19 @@ class PartitionedData:
     @property
     def holdout_access_log(self) -> list[dict[str, Any]]:
         return list(self._holdout_access_log)
+
+    def fingerprint(self, key_columns: Sequence[str]) -> str:
+        """sha256 of the partition spec and of which keys fall in each development partition.
+
+        The holdout contributes only its row count (its contents are never read here).
+        """
+        digest = hashlib.sha256(self.spec.model_dump_json().encode("utf-8"))
+        for name in DEVELOPMENT_PARTITIONS:
+            keys = self._frames[name].loc[:, list(key_columns)].sort_values(list(key_columns), kind="mergesort")
+            digest.update(name.value.encode("utf-8"))
+            digest.update(pd.util.hash_pandas_object(keys, index=False).to_numpy().tobytes())
+        digest.update(f"holdout_rows={len(self.__holdout)}".encode("utf-8"))
+        return digest.hexdigest()
 
     def summary(self) -> list[dict[str, Any]]:
         """Boundaries and row counts (metadata only; no holdout values)."""

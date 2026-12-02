@@ -14,9 +14,21 @@
     "min_train_days": 365
   },
   "features": {
-    "target_lags_days": [7, 14, 21, 28],
-    "rolling_windows_days": [7, 28, 91],
-    "rolling_statistics": ["mean", "std"],
+    "target_lags_days": [
+      7,
+      14,
+      21,
+      28
+    ],
+    "rolling_windows_days": [
+      7,
+      28,
+      91
+    ],
+    "rolling_statistics": [
+      "mean",
+      "std"
+    ],
     "calendar_features": [
       "day_of_week",
       "day_of_month",
@@ -27,7 +39,60 @@
       "day_of_year_cos"
     ]
   },
-  "models": [],
+  "models": [
+    {
+      "name": "random_forest",
+      "label": "random_forest",
+      "seed": 42,
+      "artifact_version": "baseline-v1",
+      "params": {
+        "n_estimators": 100,
+        "max_depth": 18,
+        "min_samples_leaf": 10,
+        "max_features": 0.5,
+        "max_samples": 0.3,
+        "n_jobs": -1
+      }
+    },
+    {
+      "name": "hist_gradient_boosting",
+      "label": "hist_gradient_boosting",
+      "seed": 42,
+      "artifact_version": "baseline-v1",
+      "params": {
+        "learning_rate": 0.05,
+        "max_iter": 300,
+        "max_depth": null,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 40,
+        "l2_regularization": 1.0,
+        "max_bins": 255
+      }
+    },
+    {
+      "name": "ridge",
+      "label": "ridge",
+      "seed": 42,
+      "artifact_version": "baseline-v1",
+      "params": {
+        "alpha": 1.0,
+        "fit_intercept": true
+      }
+    }
+  ],
+  "training": {
+    "exclude_incomplete_feature_rows": true
+  },
+  "evaluation": {
+    "primary_metric": "mae",
+    "tie_breakers": [
+      "rmse",
+      "abs_bias"
+    ],
+    "postprocessing": "clip_non_negative",
+    "normalized_bias_min_denominator": 1e-09,
+    "float_tolerance": 1e-09
+  },
   "artifacts": {
     "models_dir": "domains/forecasting/artifacts/models",
     "results_dir": "domains/forecasting/results"

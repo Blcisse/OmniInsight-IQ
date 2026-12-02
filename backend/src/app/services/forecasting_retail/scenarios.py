@@ -18,9 +18,10 @@ from src.app.services.forecasting_domain.data.validation import ValidatedDataset
 from src.app.services.forecasting_domain.features import FeaturePipeline
 from src.app.services.forecasting_domain.preparation import PreparedDataset, prepare_dataset
 
+from .dataset import DATA_FILENAME, load_retail_csv, to_validated_retail
 from .features import RetailFeatureParams, build_retail_feature_pipeline
 from .schema import OPTIONAL_COLUMNS, retail_dataset_spec
-from .synthetic import SyntheticRetailConfig
+from .synthetic import SyntheticRetailConfig, generate_synthetic_retail
 
 IMPLEMENTATION_NAME = "retail"
 
@@ -36,6 +37,10 @@ class RetailScenarioParams(BaseModel):
 
 class ShiftAlignmentError(ValueError):
     pass
+
+
+class DatasetIntegrityError(RuntimeError):
+    """The stored dataset does not match the dataset its configuration regenerates."""
 
 
 @dataclass(frozen=True)
@@ -85,6 +90,22 @@ class RetailScenario:
                 f"shift starts {shift.start_date}; it must fall after baseline_eval ends ({base_end}) "
                 f"and on or before recent_diagnostic starts ({diag_start})"
             )
+
+    def load_verified_dataset(self, data_dir: Path | None = None) -> ValidatedDataset:
+        """Load the generated CSV and verify its fingerprint against a fresh regeneration from config."""
+        path = (data_dir or self.generated_data_dir) / DATA_FILENAME
+        if not path.is_file():
+            raise FileNotFoundError(f"{path} not found; run the 'generate' stage first")
+        stored = load_retail_csv(path, exogenous_known_in_advance=self.params.exogenous_known_in_advance,
+                                 require_complete_panel=True)
+        expected = to_validated_retail(generate_synthetic_retail(self.params.generator).frame,
+                                       exogenous_known_in_advance=self.params.exogenous_known_in_advance)
+        if stored.fingerprint != expected.fingerprint:
+            raise DatasetIntegrityError(
+                f"{path} fingerprint {stored.fingerprint[:12]} != configured dataset {expected.fingerprint[:12]}; "
+                "regenerate it with the 'generate' stage"
+            )
+        return stored
 
     def prepare(self, validated: ValidatedDataset, *, synthetic: bool) -> PreparedDataset:
         """Partition and featurise. ``synthetic=True`` also enforces shift/partition alignment."""

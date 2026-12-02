@@ -46,9 +46,10 @@ def test_registry_rejections(registry, mean_spec):
         registry.create(ModelSpec(name="broken"))
 
 
-def test_default_registry_is_fresh_and_empty():
+def test_default_registry_is_fresh_with_approved_adapters():
     a, b = build_default_registry(), build_default_registry()
-    assert len(a) == 0 and a is not b
+    assert a is not b
+    assert a.names() == ["hist_gradient_boosting", "random_forest", "ridge"]
 
 
 def test_base_adapter_is_abstract():

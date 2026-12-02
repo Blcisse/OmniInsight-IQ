@@ -1,12 +1,13 @@
 """Generic dataset preparation: validate → plan partitions → fit features on train → partition."""
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass
 from typing import Any
 
 import pandas as pd
 
-from .config import PartitionLayout
+from .config import PartitionLayout, canonical_json
 from .contracts import DatasetSpec, FeatureDefinition, ForecastTask, PartitionName, PartitionSpec
 from .data.partitioning import PartitionedData, apply_partitions, plan_partitions
 from .data.validation import DataQualityReport, ValidatedDataset, validate_dataset
@@ -34,6 +35,27 @@ class PreparedDataset:
     def model_feature_names(self) -> list[str]:
         return [f.name for f in self.model_features]
 
+    @property
+    def categorical_feature_names(self) -> list[str]:
+        return [f.name for f in self.model_features if f.kind.value == "categorical"]
+
+    @property
+    def key_columns(self) -> list[str]:
+        return [*self.spec.entity_keys, self.spec.time_column]
+
+    @property
+    def partition_fingerprint(self) -> str:
+        return self.partitions.fingerprint(self.key_columns)
+
+    @property
+    def feature_fingerprint(self) -> str:
+        payload = {
+            "model_features": [f.model_dump(mode="json") for f in self.model_features],
+            "pipeline": self.pipeline.describe(),
+            "fit_window": self.pipeline.fit_window.model_dump(mode="json") if self.pipeline.fit_window else None,
+        }
+        return hashlib.sha256(canonical_json(payload).encode("utf-8")).hexdigest()
+
     def summary(self) -> dict[str, Any]:
         return {
             "dataset": self.spec.name,
@@ -46,6 +68,8 @@ class PreparedDataset:
             "min_lag_days": self.task.min_lag_days,
             "gap_days": self.partition_spec.gap_days,
             "feature_warmup_days": self.pipeline.required_history_days,
+            "partition_fingerprint": self.partition_fingerprint,
+            "feature_fingerprint": self.feature_fingerprint,
             "partitions": self.partitions.summary(),
             "gap_rows": self.partitions.gap_rows,
             "n_model_features": len(self.model_features),

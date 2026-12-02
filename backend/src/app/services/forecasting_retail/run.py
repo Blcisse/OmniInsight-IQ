@@ -1,11 +1,15 @@
 """Retail forecasting command line.
 
-Run from the repository root:
+Run from the repository root (config paths are resolved against the repository root):
 
-    PYTHONPATH=backend python -m src.app.services.forecasting_retail.run \
-        --config domains/forecasting/configs/retail/baseline.json --stage generate
-    PYTHONPATH=backend python -m src.app.services.forecasting_retail.run \
-        --config domains/forecasting/configs/retail/baseline.json --stage prepare [--data path.csv]
+    PYTHONPATH=backend python -m src.app.services.forecasting_retail.run \\
+        --config domains/forecasting/configs/retail/baseline.json --stage {generate,prepare,train,evaluate}
+
+Stages:
+    generate  build the seeded synthetic dataset and its manifest
+    prepare   validate, partition and featurise (``--data`` for a user CSV)
+    train     fit every configured model on ``train``; persist immutable artifact versions
+    evaluate  load the pinned artifact versions and evaluate them on ``baseline_eval``
 """
 from __future__ import annotations
 
@@ -15,11 +19,39 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from src.app.services.forecasting_domain.config import resolve_path
+from src.app.services.forecasting_domain import core_bridge, records
+from src.app.services.forecasting_domain.config import ConfigError, resolve_path
+from src.app.services.forecasting_domain.data.validation import DatasetValidationError
+from src.app.services.forecasting_domain.evaluation import (
+    ArtifactProvenanceError,
+    comparison_frame,
+    export_forecast_csv,
+    run_baseline_evaluation,
+)
+from src.app.services.forecasting_domain.models import build_default_registry
+from src.app.services.forecasting_domain.training import run_training
 
 from .dataset import DATA_FILENAME, load_retail_csv, save_generated_dataset, to_validated_retail
-from .scenarios import RetailScenario
+from .scenarios import DatasetIntegrityError, RetailScenario, ShiftAlignmentError
 from .synthetic import generate_synthetic_retail
+
+EXPECTED_FAILURES = (
+    ConfigError,
+    FileNotFoundError,
+    DatasetValidationError,
+    DatasetIntegrityError,
+    ShiftAlignmentError,
+    ArtifactProvenanceError,
+    core_bridge.ArtifactExistsError,
+    records.ImmutableRecordError,
+    records.RunConfigurationError,
+)
+
+TRAINING_RECORD = "training_record.json"
+BASELINE_RECORD = "baseline_record.json"
+COMPARISON_JSON = "model_comparison.json"
+COMPARISON_CSV = "model_comparison.csv"
+PREDICTIONS_CSV = "predictions_baseline_eval.csv"
 
 
 def run_generate(scenario: RetailScenario, output_dir: Path | None = None) -> dict[str, Any]:
@@ -53,22 +85,98 @@ def run_prepare(scenario: RetailScenario, data_path: Path | None = None) -> dict
             "quality_warnings": list(validated.report.warnings), **prepared.summary()}
 
 
+def _prepared(scenario: RetailScenario, data_dir: Path | None):
+    return scenario.prepare(scenario.load_verified_dataset(data_dir), synthetic=True)
+
+
+def run_train(
+    scenario: RetailScenario, *, models_dir: Path | None = None, results_dir: Path | None = None,
+    data_dir: Path | None = None,
+) -> dict[str, Any]:
+    cfg = scenario.config
+    prepared = _prepared(scenario, data_dir)
+    mdir = records.models_dir(cfg, models_dir)
+    rdir = records.results_dir(cfg, results_dir)
+    run = run_training(prepared, cfg, registry=build_default_registry(), models_dir=mdir,
+                       config_hash=scenario.config_hash)
+    status = records.write_immutable_record(rdir / TRAINING_RECORD, run.record, tol=cfg.evaluation.float_tolerance)
+    return {
+        "stage": "train",
+        "run_id": run.identity["run_id"],
+        "training_record": str(rdir / TRAINING_RECORD),
+        "training_record_status": status,
+        "models_dir": str(mdir),
+        "artifacts": [f"{r.name}@{r.version}" for r in run.artifacts],
+        "training_rows": run.record["training_rows"],
+        "train_metrics": run.record["metrics"],
+        "holdout_accessed": run.record["holdout_accessed"],
+    }
+
+
+def run_evaluate(
+    scenario: RetailScenario, *, models_dir: Path | None = None, results_dir: Path | None = None,
+    data_dir: Path | None = None,
+) -> dict[str, Any]:
+    cfg = scenario.config
+    prepared = _prepared(scenario, data_dir)
+    mdir = records.models_dir(cfg, models_dir)
+    rdir = records.results_dir(cfg, results_dir)
+    ev = run_baseline_evaluation(prepared, cfg, models_dir=mdir, config_hash=scenario.config_hash)
+    status = records.write_immutable_record(rdir / BASELINE_RECORD, ev.record, tol=cfg.evaluation.float_tolerance)
+    if status == "written":
+        (rdir / COMPARISON_JSON).write_text(
+            json.dumps(ev.comparison.model_dump(mode="json"), indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        comparison_frame(ev.comparison).to_csv(rdir / COMPARISON_CSV, index=False, lineterminator="\n")
+        export_forecast_csv(ev.forecast, rdir / PREDICTIONS_CSV)
+    return {
+        "stage": "evaluate",
+        "run_id": ev.identity["run_id"],
+        "baseline_record": str(rdir / BASELINE_RECORD),
+        "baseline_record_status": status,
+        "artifacts": [f"{r.name}@{r.version}" for r in ev.artifacts],
+        "comparison": comparison_frame(ev.comparison).to_dict(orient="records"),
+        "selected_model": ev.comparison.selected_model,
+        "integrity_checks": ev.record["integrity_checks"],
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="OIIQ retail forecasting")
     parser.add_argument("--config", required=True)
-    parser.add_argument("--stage", required=True, choices=["generate", "prepare"])
+    parser.add_argument("--stage", required=True, choices=["generate", "prepare", "train", "evaluate"])
     parser.add_argument("--data", help="retail CSV for --stage prepare (defaults to the generated dataset)")
-    parser.add_argument("--output-dir", help="directory for --stage generate (defaults to the domain data dir)")
+    parser.add_argument("--output-dir", help="dataset directory for --stage generate")
+    parser.add_argument("--data-dir", help="generated dataset directory for train/evaluate")
+    parser.add_argument("--models-dir", help="override artifacts.models_dir (e.g. for a reproducibility repeat)")
+    parser.add_argument("--results-dir", help="override artifacts.results_dir")
     args = parser.parse_args(argv)
 
-    scenario = RetailScenario.from_file(resolve_path(args.config))
-    if args.stage == "generate":
-        out = run_generate(scenario, resolve_path(args.output_dir) if args.output_dir else None)
-    else:
-        out = run_prepare(scenario, resolve_path(args.data) if args.data else None)
+    opt = lambda v: resolve_path(v) if v else None  # noqa: E731
+    try:
+        out = _dispatch(args, opt)
+    except EXPECTED_FAILURES as exc:
+        json.dump({"stage": args.stage, "error": type(exc).__name__, "message": str(exc)}, sys.stderr, indent=2)
+        sys.stderr.write("\n")
+        return 2
     json.dump(out, sys.stdout, indent=2, default=str)
     sys.stdout.write("\n")
     return 0
+
+
+def _dispatch(args: argparse.Namespace, opt) -> dict[str, Any]:
+    scenario = RetailScenario.from_file(resolve_path(args.config))
+    if args.stage == "generate":
+        out = run_generate(scenario, opt(args.output_dir))
+    elif args.stage == "prepare":
+        out = run_prepare(scenario, opt(args.data))
+    elif args.stage == "train":
+        out = run_train(scenario, models_dir=opt(args.models_dir), results_dir=opt(args.results_dir),
+                        data_dir=opt(args.data_dir))
+    else:
+        out = run_evaluate(scenario, models_dir=opt(args.models_dir), results_dir=opt(args.results_dir),
+                           data_dir=opt(args.data_dir))
+    return out
 
 
 if __name__ == "__main__":
